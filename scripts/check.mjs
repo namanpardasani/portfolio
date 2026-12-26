@@ -34,6 +34,18 @@ const jobs = {
     ok(`${size}: names fit the page`, await page.evaluate(() => [...document.querySelectorAll('.big')].every((e) => { const w = e.getBoundingClientRect().width / e.parentElement.getBoundingClientRect().width; return w > 0.9 && w <= 1.001; })), await page.evaluate(() => [...document.querySelectorAll('.big')].map((e) => (e.getBoundingClientRect().width / e.parentElement.getBoundingClientRect().width).toFixed(2)).join(' ')));
     ok(`${size}: no errors`, !page.errors.length, page.errors.join('; '));
   },
+  async reel() {
+    const p = await open('/');
+    ok('hero: sticks while you scroll in', await p.evaluate(async () => { scrollTo({ top: innerHeight, behavior: 'instant' }); await new Promise((r) => setTimeout(r, 200)); return Math.abs(document.querySelector('.scene').getBoundingClientRect().top) < 2; }));
+    await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+    await p.click('#tour'); await p.waitForSelector('#reel');
+    await p.click('#reel .bars button:nth-child(5)'); 
+    ok('tour: works the NebulaDB demo', await p.waitForFunction(() => document.querySelector('#demo-nebuladb .events').textContent.includes('kill -9'), null, { timeout: 15000 }).then(() => true, () => false));
+    await p.keyboard.press('Escape');
+    ok('tour: Escape closes it', !(await p.locator('#reel').count()) && !p.errors.length, p.errors.join('; '));
+    const still = await open('/', D, { reducedMotion: 'reduce' });
+    ok('hero: does not stick with reduced motion', !(await still.evaluate(() => 'pin' in document.getElementById('hero').dataset)));
+  },
   tour2: () => jobs.tour('desktop', D, 1), mobile: () => jobs.tour('mobile', M), mobile2: () => jobs.tour('mobile', M, 1),
   async raft() {
     const p = await open('/'); await demo(p, 'nebuladb');

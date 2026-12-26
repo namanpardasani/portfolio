@@ -2,8 +2,8 @@
 import '../styles/global.css';
 import Boot from '../components/Boot.astro';
 import { site, nav, profile, links, education } from '../data/site';
-interface Props { title?: string; description?: string; greet?: boolean; index?: boolean }
-const { title = site.title, description = site.description, greet = false, index = true } = Astro.props;
+interface Props { tour?: boolean; title?: string; description?: string; greet?: boolean; index?: boolean }
+const { title = site.title, description = site.description, greet = false, tour = false, index = true } = Astro.props;
 const canonical = new URL(Astro.url.pathname.replace(/\.html$/, '').replace(/(.)\/$/, '$1'), site.url).href;
 const og = new URL('/og.png', site.url).href;
 const name = `${profile.firstName} ${profile.lastName}`;
@@ -56,6 +56,7 @@ const updated = new Date();
     <Boot greet={greet} />
     <header class="wrap top">
       <a class="mark" href="/" aria-label={`${name}, home`}><span class="user">naman</span><span class="at">@portfolio</span></a>
+      {tour && <button class="tour" id="tour" type="button"><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0l10 6-10 6z" /></svg>Tour</button>}
       <nav aria-label="Main">
         {nav.map((n, i) => <a href={n.href} class:list={{ ext: i > 0 }}>{n.label}</a>)}
         <a href={profile.resume} class="resume">Resume</a>
@@ -85,12 +86,16 @@ const updated = new Date();
   .mark { font: 600 .9375rem var(--mono); padding: 12px 0; }
   .user { color: var(--amber); }
   .at { color: var(--muted); }
+  .tour { display: flex; align-items: center; gap: 9px; margin: 0 auto 0 22px; min-height: 36px; padding: 0 16px 0 14px; border-radius: 18px; background: var(--amber); color: #14100a; font: 600 .875rem var(--body); box-shadow: 0 0 30px rgb(255 160 60 / .35); transition: background-color .2s, box-shadow .2s; }
+  .tour:hover { background: #ffc981; box-shadow: 0 0 44px rgb(255 160 60 / .6); } .tour svg { width: 9px; fill: currentColor; }
+  @media (max-width: 720px) { .tour { margin-left: 14px; padding: 0 12px 0 11px; gap: 7px; } }
   nav { display: flex; align-items: center; gap: clamp(16px, 2.6vw, 40px); font-size: .9375rem; }
   nav a { padding: 12px 0; color: var(--muted); transition: color .2s; }
   nav a:hover, nav .resume { color: var(--text); }
   nav button { font: 600 .9375rem var(--mono); width: 44px; height: 40px; border: 1px solid rgb(96 140 230 / .32); border-radius: 4px; background: var(--bg); }
   nav button:hover { border-color: var(--amber); color: var(--amber); }
   @media (max-width: 720px) { nav .ext { display: none; } .at { display: none; } }
+  @media (max-width: 350px) { .top .tour ~ nav a:first-child { display: none; } }
 
   .bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 40px; padding-block: 34px 100px; border-top: 1px solid var(--line); color: var(--muted); font-size: .875rem; }
 

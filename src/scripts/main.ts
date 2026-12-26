@@ -160,3 +160,6 @@ if (!calm && matchMedia('(hover: hover) and (pointer: fine)').matches) {
     pull = btn;
   }, { passive: true });
 }
+
+/* ---- Tour: the site plays itself ---- */
+document.getElementById('tour')?.addEventListener('click', async () => { liveNow(); (await import('./tour')).start(); });

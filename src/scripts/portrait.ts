@@ -4,7 +4,7 @@ import { wal } from './wal';
 
 /**
  * The hero scene. The face is made of this site's own Raft code and lit by a hanging lamp you can swing.
- * The eye follows the cursor. kill -9 cuts the power: the face is lost, then rebuilt row by row.
+ * It wears a visor of live code. The eyes in it, and the one beside it, follow the cursor. kill -9 cuts the power: the face is lost, then rebuilt row by row.
  * The characters are drawn once to a layer; each frame only recolours that layer with the light.
  */
 type RGB = readonly [number, number, number];
@@ -17,7 +17,8 @@ const hero = document.querySelector<HTMLElement>('.hero')!;
 const canvas = document.getElementById('portrait') as HTMLCanvasElement;
 const x = canvas.getContext('2d')!;
 const layer = () => { const c = document.createElement('canvas'); return [c, c.getContext('2d')!] as const; };
-const [face, fx] = layer(), [tint, tx] = layer();
+const scene = canvas.parentElement!;
+const [face, fx] = layer(), [tint, tx] = layer(), [glass, vx] = layer();
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const note = document.getElementById('crash-status')!;
 const kill = document.getElementById('crash') as HTMLButtonElement;
@@ -31,6 +32,10 @@ let C = C0, R = R0, fw = 0, fh = 0, ox = 0, oy = 0, cw = 0, ch = 0, font = '', m
 let ax = 0, len = 0, ex = 0, ey = 0, er = 0;
 let th = calm.matches ? 0.1 : 0.5, om = 0, power = 0, want = 1, shown = 0;
 let mx = -1e4, my = -1e4, gx = 0, gy = 0, drag = false, blink = 0, nextBlink = 2500;
+/** How far the page has scrolled into the picture, 0 to 1. */
+let dive = 0, dived = 0;
+/** On short screens the scene is taller than the window: how much of it scrolls by before it sticks. */
+let over = 0;
 let raf = 0, last = 0, visible = true, busy = false;
 
 const char = (i: number) => stream[(i + Math.floor(i / C) * 47) % stream.length]!;
@@ -41,18 +46,20 @@ function size() {
   d = Math.min(devicePixelRatio || 1, small ? 1.75 : 2);
   W = canvas.width = Math.round(canvas.clientWidth * d);
   H = canvas.height = Math.round(canvas.clientHeight * d);
-  const half = small ? 2 : 1; // fewer, larger characters on phones
+  const B = small ? H : H - 78 * d; // the face stands on the status strip
+  const half = small && hero.clientWidth < 560 ? 2 : 1; // fewer, larger characters on phones
   C = Math.floor(C0 / half); R = Math.floor(R0 / half);
-  fw = small ? W * 1.06 : Math.min(W * 0.7, H * 1.42);
+  fw = small ? Math.min(W * 1.06, H * 0.6) : Math.min(W * 0.7, B * 1.42);
   cw = fw / C; ch = cw / 0.6; fh = ch * R;
   ox = small ? (W - fw) / 2 - W * 0.05 : Math.min(W - fw * 0.93, W * 0.5 + 800 * d - fw * 0.9);
-  oy = small ? 74 * d : H - fh + H * 0.01;
+  oy = small ? 82 * d : B - fh + B * 0.01;
   font = `600 ${ch * 1.02}px "JetBrains Mono", monospace`;
   mono = `400 ${(small ? 9 : 11) * d}px "JetBrains Mono", monospace`;
-  ax = small ? W * 0.31 : ox + fw * 0.43; len = small ? 26 * d : H * 0.105;
+  ax = small ? W * 0.44 : ox + fw * 0.4; len = small ? 60 * d : B * 0.105;
   er = small ? 27 * d : Math.min(W * 0.05, H * 0.085);
   ex = small ? W - 46 * d : ox + fw * 0.755; ey = small ? 128 * d : H * 0.27;
   floatTop = float.offsetTop * d;
+  glass.width = Math.ceil(fw * 0.42); glass.height = Math.ceil(fh * 0.24); glassAt = -1e4;
   face.width = tint.width = Math.ceil(fw); face.height = tint.height = Math.ceil(fh);
 }
 
@@ -126,10 +133,85 @@ function drawEye(lit: number) {
   return [ix, iy] as const;
 }
 
+/** Lines a cell's edges up with whole screen pixels, so neighbours meet without a seam. */
+const snap = (at: number, by: number, z: number, from: number) => {
+  const a = Math.round((at - from) * z), b = Math.round((at + by - from) * z);
+  return [a / z + from, (b - a) / z] as const;
+};
+
+// The visor, in units of the 690 x 512 picture the face was made from.
+const VISOR = new Path2D('M184 186 Q308 160 437 178 L433 236 Q429 253 402 253 L342 253 Q324 251 316 240 Q308 231 299 241 Q288 257 270 257 L213 259 Q191 257 188 239 Z');
+const LENS = [[266, 217], [375, 214]] as const;
+const CYAN: RGB = [92, 205, 240], ICE: RGB = [226, 250, 255], ALARM: RGB = [255, 78, 56];
+/** The zoom at which drawn characters take over from the scaled picture. */
+const NEAR = 4.5;
+const VX = 178, VY = 160;
+let glassAt = -1e4;
+
+/** Draws the visor with the picture's corner at (X0, Y0). `view` is the part on screen, used when zoomed in. */
+function visor(c: CanvasRenderingContext2D, X0: number, Y0: number, t: number, view?: { z: number; left: number; top: number }) {
+  const u = fw / 690, v = fh / 512, off = want === 0, open = off ? 0.1 : Math.max(0.1, 1 - blink), hue = off ? ALARM : CYAN;
+  c.save();
+  c.translate(X0, Y0); c.scale(u, v);
+  c.fillStyle = '#04080e'; c.fill(VISOR);
+  c.save(); c.clip(VISOR);
+  for (const [a, b] of LENS) {
+    const g = c.createRadialGradient(a + gx * 15, b + gy * 7, 0, a + gx * 15, b + gy * 7, 58);
+    g.addColorStop(0, rgb(hue, 0.42)); g.addColorStop(1, rgb(hue, 0));
+    c.fillStyle = g; c.fillRect(VX, VY, 270, 110);
+  }
+  c.scale(1 / u, 1 / v);
+  c.font = font; c.textAlign = 'center'; c.textBaseline = 'middle';
+  const c0 = Math.floor((VX * u) / cw), c1 = Math.ceil((440 * u) / cw), r0 = Math.floor((VY * v) / ch), r1 = Math.ceil((262 * v) / ch), s = Math.floor(t / 110);
+  for (let r = r0; r < r1; r++) for (let k = c0; k < c1; k++) {
+    const X = (k + 0.5) * cw, Y = (r + 0.5) * ch;
+    if (view && (X + X0 + cw < view.left || X + X0 - cw > view.left + W / view.z || Y + Y0 + ch < view.top || Y + Y0 - ch > view.top + H / view.z)) continue;
+    let on = 0;
+    for (const [a, b] of LENS) if (((X / u - a - gx * 15) / 19) ** 4 + ((Y / v - b - gy * 7) / Math.max(21 * open, (ch / v) * 0.6)) ** 4 < 1) on = 1;
+    if (on) {
+      const [px, pw] = view ? snap(X + X0 - cw / 2, cw, view.z, view.left) : [X + X0 - cw / 2, cw + 0.6], [py, ph] = view ? snap(Y + Y0 - ch / 2, ch, view.z, view.top) : [Y + Y0 - ch / 2, ch + 0.6];
+      c.fillStyle = rgb(hue, 0.62); c.fillRect(px - X0, py - Y0, pw, ph);
+    }
+    // Each row of code runs through the glass at its own pace.
+    const code = stream[(r * 211 + k + Math.floor((s * (2 + (r % 3))) / 3)) % stream.length]!;
+    c.fillStyle = on ? rgb(off ? [255, 226, 220] : ICE) : rgb(hue, 0.2 + ((r * 5) % 4) * 0.07);
+    c.fillText(code, X, Y);
+  }
+  c.restore();
+  // Lamp light along the top edge, its own light below.
+  const g = c.createLinearGradient(0, 170, 0, 258);
+  g.addColorStop(0, rgb([255, 214, 150], 0.25 + 0.7 * power)); g.addColorStop(0.45, rgb(hue, 0.6)); g.addColorStop(1, rgb(hue, 0.95));
+  c.strokeStyle = g; c.lineJoin = 'round';
+  if (!view) for (const [wide, a] of [[13, 0.05], [9, 0.08], [5.5, 0.16]] as const) { c.lineWidth = wide; c.globalAlpha = a; c.stroke(VISOR); }
+  c.globalAlpha = 1; c.lineWidth = small ? 2.2 : 1.6; c.stroke(VISOR);
+  c.restore();
+}
+
+/** Well inside the visor, where the face behind it cannot be seen. */
+const inGlass = (X: number, Y: number) => { const a = (X / fw) * 690, b = (Y / fh) * 512; return a > 198 && a < 424 && b > 188 && b < 228; };
+
+/** Close up, the face is redrawn one character at a time so it stays sharp. Only a few hundred fit on screen. */
+function closeUp(z: number, left: number, top: number, lx: number, ly: number, lit: number) {
+  const c0 = Math.max(0, Math.floor((left - ox) / cw)), c1 = Math.min(C, Math.ceil((left + W / z - ox) / cw));
+  const r0 = Math.max(0, Math.floor((top - oy) / ch)), r1 = Math.min(shown, Math.ceil((top + H / z - oy) / ch));
+  x.font = font; x.textAlign = 'center'; x.textBaseline = 'middle';
+  const seen = shown > R * 0.5;
+  for (let r = r0; r < r1; r++) for (let c = c0; c < c1; c++) {
+    const l = level(r, c), X = ox + (c + 0.5) * cw, Y = oy + (r + 0.5) * ch;
+    if (l < 0.03 || (seen && inGlass(X - ox, Y - oy))) continue;
+    const far = Math.hypot(X - ox - lx, Y - oy - ly) / (fh * 0.95), i = Math.max(1, LIGHT.findIndex(([p]) => p >= far)), a = LIGHT[i - 1]!, b = LIGHT[i]!;
+    const tone = rgb(mix(mix(b[1], a[1], Math.min(1, Math.max(0, (far - a[0]) / (b[0] - a[0])))), COLD, lit));
+    const [px, pw] = snap(X - cw / 2, cw, z, left), [py, ph] = snap(Y - ch / 2, ch, z, top);
+    x.fillStyle = tone; x.globalAlpha = l * l * 0.5; x.fillRect(px, py, pw, ph);
+    x.globalAlpha = Math.min(1, l * 1.25); x.fillText(char(r * C + c), X, Y);
+  }
+  x.globalAlpha = 1;
+}
+
 /** Thin lines from the eye to what it is tracking, with corner handles, as in a camera overlay. */
-function track(ix: number, iy: number) {
+function track(ix: number, iy: number, z: number) {
   const bx = ox + eye[0]! * fw, by = oy + eye[1]! * fh, bw = fw * 0.066, bh = fh * 0.05;
-  x.lineWidth = d; x.strokeStyle = 'rgb(111 211 238 / .75)'; x.font = mono; x.textBaseline = 'alphabetic'; x.textAlign = 'left';
+  x.lineWidth = d / z; x.strokeStyle = 'rgb(111 211 238 / .75)'; x.font = mono; x.textBaseline = 'alphabetic'; x.textAlign = 'left';
   if (shown > R * eye[1]!) {
     x.strokeRect(bx - bw, by - bh, bw * 2, bh * 2);
     x.fillStyle = '#6fd3ee';
@@ -156,16 +238,24 @@ function draw(t: number) {
   x.fillStyle = g; x.fillRect(0, 0, W, H);
 
   // Warm where the lamp reaches, cold blueprint blue where it does not.
+  // Scrolling dives into the tracked eye: zoom grows exponentially so it feels like steady speed.
+  const z = dive ? 70 ** (dive ** 1.15) : 1, fx0 = ox + eye[0]! * fw, fy0 = oy + eye[1]! * fh;
+  const sx = fx0 + (W / 2 - fx0) * Math.min(1, dive * 1.6), sy = fy0 + ((H + over * d) / 2 - fy0) * Math.min(1, dive * 1.6);
+  if (dive) x.setTransform(z, 0, 0, z, sx - fx0 * z, sy - fy0 * z);
   const lx = bx - ox + Math.sin(th) * fh * 0.75, ly = by - oy + fh * 0.36;
+  const left = fx0 - sx / z, top = fy0 - sy / z, seen = shown > R * 0.5;
+  if (z > NEAR) closeUp(z, left, top, lx, ly, lit);
+  else {
   tx.globalCompositeOperation = 'copy'; tx.drawImage(face, 0, 0); tx.globalCompositeOperation = 'source-in';
   g = tx.createRadialGradient(lx, ly, fh * 0.05, lx, ly, fh * 0.95);
   for (const [p, c, a] of LIGHT) g.addColorStop(p, rgb(mix(c, COLD, lit), a * lit + 0.42 * (1 - lit)));
   tx.fillStyle = g; tx.fillRect(0, 0, fw, fh);
   x.drawImage(tint, ox, oy);
+  }
 
   // Characters near the cursor come loose.
   const r = fh * 0.1;
-  if (mx > -1e3 && !calm.matches) {
+  if (mx > -1e3 && !dive && !calm.matches) {
     x.font = font; x.textAlign = 'center'; x.textBaseline = 'middle';
     const s = Math.floor(t / 70);
     for (let y = Math.max(0, Math.floor((my - r - oy) / ch)); y < Math.min(shown, (my + r - oy) / ch); y++) for (let c = Math.max(0, Math.floor((mx - r - ox) / cw)); c < Math.min(C, (mx + r - ox) / cw); c++) {
@@ -176,8 +266,22 @@ function draw(t: number) {
       x.fillText(stream[(i * 31 + s * 17) % stream.length]!, X, Y);
     }
   }
-  const [ix, iy] = drawEye(lit);
-  track(ix, iy);
+  if (seen && z > NEAR) visor(x, ox, oy, t, { z, left, top });
+  else if (seen) {
+    const gu = (VX / 690) * fw - fw * 0.01, gv = (VY / 512) * fh - fh * 0.02;
+    if (t - glassAt > (dive ? 140 : 50) || blink) { glassAt = t; vx.clearRect(0, 0, glass.width, glass.height); visor(vx, -gu, -gv, t); }
+    x.drawImage(glass, ox + gu, oy + gv);
+  }
+  if (z < 7) { const [ix, iy] = drawEye(lit); track(ix, iy, z); }
+  if (z > 7) {
+    // Through the pupil: the last stretch closes to black.
+    x.setTransform(1, 0, 0, 1, 0, 0);
+    const k = Math.min(1, Math.max(0, (dive - 0.6) / 0.36)), reach = Math.hypot(W, H) * 0.62, midY = (H + over * d) / 2;
+    g = x.createRadialGradient(W / 2, midY, 0, W / 2, midY, reach);
+    g.addColorStop(0, `rgb(8 8 10 / ${k})`); g.addColorStop(Math.max(0.01, k * 0.98), `rgb(8 8 10 / ${k})`); g.addColorStop(1, `rgb(8 8 10 / ${k ** 3})`);
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+    return;
+  }
 
   // The lamp.
   const s = small ? 30 * d : Math.min(W * 0.05, H * 0.075);
@@ -194,11 +298,13 @@ function draw(t: number) {
   x.fillStyle = g; x.beginPath(); x.moveTo(-s * 0.13, -s * 0.12); x.lineTo(s * 0.13, -s * 0.12); x.quadraticCurveTo(s * 0.2, s * 0.25, s * 0.72, s * 0.6); x.lineTo(-s * 0.72, s * 0.6); x.quadraticCurveTo(-s * 0.2, s * 0.25, -s * 0.13, -s * 0.12); x.fill();
   x.strokeStyle = rgb([255, 200, 120], 0.9 * lit); x.lineWidth = 1.5 * d; x.beginPath(); x.moveTo(-s * 0.72, s * 0.6); x.lineTo(s * 0.72, s * 0.6); x.stroke();
   x.restore();
+  x.setTransform(1, 0, 0, 1, 0, 0);
 }
 
 function loop(t: number) {
   raf = visible && !document.hidden && !calm.matches ? requestAnimationFrame(loop) : 0;
-  if (t - last < (small ? 40 : 15)) return;
+  if (dive === dived && t - last < (small ? 40 : 15)) return;
+  dived = dive;
   const dt = Math.min(0.045, (t - last) / 1000);
   last = t;
   if (drag) {
@@ -240,6 +346,16 @@ function start() {
   new ResizeObserver(() => { if (canvas.clientWidth !== w) { w = canvas.clientWidth; size(); print(R, () => { if (calm.matches) draw(0); }); } }).observe(canvas);
   new IntersectionObserver(([e]) => { visible = e!.isIntersecting; wake(); }).observe(canvas);
   document.addEventListener('visibilitychange', wake);
+  if ('pin' in hero.dataset) {
+    const scroll = () => {
+      over = Math.max(0, scene.offsetHeight - innerHeight);
+      dive = Math.min(1, Math.max(0, (scrollY - over) / (hero.offsetHeight - innerHeight - over)));
+      hero.style.setProperty('--z', dive.toFixed(4));
+      hero.toggleAttribute('data-in', dive > 0.25);
+    };
+    addEventListener('scroll', scroll, { passive: true });
+    scroll();
+  }
   const lamp = () => Math.hypot(mx - ax - Math.sin(th) * len, my - Math.cos(th) * len);
   addEventListener('pointermove', (e) => {
     if (!visible) return;

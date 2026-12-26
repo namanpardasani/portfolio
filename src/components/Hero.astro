@@ -2,10 +2,11 @@
 import { profile, links, projects } from '../data/site';
 import portrait from '../data/portrait.json';
 const label = portrait.kind === 'photo'
-  ? `Portrait of ${profile.firstName} ${profile.lastName} made of source code, lit by a hanging lamp`
+  ? `Portrait of ${profile.firstName} ${profile.lastName} made of source code, lit by a hanging lamp and wearing a visor of live code`
   : 'The initials NP made of source code, lit by a hanging lamp';
 ---
-<section class="hero">
+<section class="hero" id="hero">
+<div class="scene">
   <canvas id="portrait" role="img" aria-label={label}></canvas>
 
   <div class="wrap copy">
@@ -35,7 +36,20 @@ const label = portrait.kind === 'photo'
       <p class="find"><a href={`mailto:${profile.email}`}>Email</a><a href={links.linkedin}>LinkedIn</a><a href={links.leetcode}>LeetCode</a></p>
     </div>
   </div>
+</div>
 </section>
+<script is:inline>
+  // Room to scroll into the picture, never with reduced motion. A scene taller than the window sticks by its bottom edge.
+  (() => {
+    const h = document.getElementById('hero');
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const fit = () => h.style.setProperty('--over', `${Math.max(0, h.firstElementChild.offsetHeight - innerHeight)}px`);
+    h.dataset.pin = '';
+    fit();
+    addEventListener('resize', fit);
+    document.fonts.ready.then(fit);
+  })();
+</script>
 
 <script>
   import '../scripts/portrait';
@@ -72,9 +86,11 @@ const label = portrait.kind === 'photo'
 </script>
 
 <style>
-  .hero { position: relative; min-height: max(100svh, 640px); display: grid; grid-template-rows: 1fr auto; overflow: clip; isolation: isolate;
+  .hero { position: relative; }
+  .hero[data-pin] { height: calc(230svh + var(--over, 0px)); margin-bottom: -40svh; } .hero[data-pin] .scene { top: calc(var(--over, 0px) * -1); }
+  .scene { position: sticky; top: 0; min-height: max(100svh, 600px); display: grid; grid-template-rows: 1fr auto; overflow: clip; isolation: isolate;
     background: radial-gradient(60% 80% at 76% 40%, rgb(150 62 18 / .2), transparent 100%), radial-gradient(90% 60% at 100% 100%, rgb(110 40 12 / .16), transparent 100%); }
-  #portrait { position: absolute; z-index: -1; left: 0; top: 0; width: 100%; height: calc(100% - 78px); }
+  #portrait { position: absolute; z-index: -1; left: 0; top: 0; width: 100%; height: 100%; }
   .copy { width: 100%; align-self: end; padding-top: 96px; padding-bottom: clamp(20px, 3.4svh, 40px); pointer-events: none; }
   .copy a, .copy button { pointer-events: auto; }
   .ghost { font: italic 400 clamp(4rem, min(10.5vw, 17svh), 11rem)/.8 'Instrument Serif', Georgia, serif; letter-spacing: -.02em;
@@ -95,11 +111,16 @@ const label = portrait.kind === 'photo'
   .dark h1 { color: #08080a; -webkit-text-stroke: 1.5px var(--cyan); paint-order: stroke fill; }
   .dark .tagline, .dark .role, .dark .ghost { opacity: .35; }
 
-  .float { position: absolute; right: max(var(--gutter), calc(50% - 720px)); top: 41%; width: 232px; padding: 13px 15px; font: 400 .75rem/1.75 var(--mono); color: #cfcac1; white-space: nowrap;
+  .float { position: absolute; right: max(var(--gutter), calc(50% - 720px)); top: 46%; width: 232px; padding: 13px 15px; font: 400 .75rem/1.75 var(--mono); color: #cfcac1; white-space: nowrap;
     background: rgb(9 13 26 / .72); border: 1px solid rgb(111 211 238 / .3); border-radius: 6px; box-shadow: 0 0 40px rgb(30 90 200 / .18); pointer-events: none; }
   .float b { color: var(--red); font-weight: 400; } .float p span { color: #8d97ab; } .cmd { color: var(--amber); }
   .read { display: flex; justify-content: space-between; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgb(111 211 238 / .2); color: var(--cyan); } .read pre { font: inherit; }
-  @media (max-width: 1100px) { .float { display: none; } }
+  @media (max-width: 1360px) { .float { display: none; } }
+  /* --z runs 0 to 1 as you scroll into the eye. */
+  .copy, .float, .strip { opacity: calc(1 - var(--z, 0) * 4); }
+  .copy { translate: calc(var(--z, 0) * -26vw) 0; } .strip { translate: 0 calc(var(--z, 0) * 300px); } .float { translate: calc(var(--z, 0) * 30vw) 0; }
+  .hero[data-in] :is(.copy, .float, .strip) { visibility: hidden; }
+  @media (max-height: 830px) and (min-width: 821px) { .copy { padding-top: 78px; } .ghost { font-size: min(9.5vw, 14.5svh); } h1 { font-size: min(13vw, 21svh); } .tagline { margin-top: .6em; } .actions { margin-top: 14px; } .crash { margin-top: 10px; } }
 
   .strip { height: 78px; background: rgb(9 11 18 / .82); border-block: 1px solid rgb(96 140 230 / .22); font: 400 .8125rem/1.5 var(--mono); color: #9aa1b0; }
   .strip .wrap { height: 100%; display: grid; grid-template-columns: 1.3fr 1fr 1.6fr auto; align-items: center; gap: 28px; }
@@ -110,13 +131,13 @@ const label = portrait.kind === 'photo'
   @keyframes pulse { from { box-shadow: 0 0 0 0 rgb(255 70 50 / .5); } 70%, to { box-shadow: 0 0 0 9px rgb(255 70 50 / 0); } }
 
   @media (max-width: 820px) {
-    #portrait { height: 100%; -webkit-mask: linear-gradient(#000 46%, transparent 62%); mask: linear-gradient(#000 46%, transparent 62%); }
-    .hero { min-height: 100svh; }
-    .copy { padding-top: min(36svh, 340px); padding-bottom: 18px; }
+    #portrait { height: 100%; --m: calc(var(--z, 0) * 400%); -webkit-mask: linear-gradient(#000 calc(46% + var(--m)), transparent calc(62% + var(--m))); mask: linear-gradient(#000 calc(46% + var(--m)), transparent calc(62% + var(--m))); }
+    .scene { min-height: 100svh; }
+    .copy { padding-top: min(34svh, 300px); padding-bottom: 14px; }
     .ghost { font-size: min(18vw, 9.5svh); }
     h1 { font-size: min(27vw, 14.5svh); }
     .role { font-size: .9375rem; line-height: 1.5; }
-    .actions { gap: 8px; margin-top: 16px; } .actions .btn { padding: 0 11px; min-height: 46px; font-size: .875rem; }
+    .tagline { margin-top: .6em; } .crash { margin-top: 10px; } .actions { gap: 8px; margin-top: 14px; } .actions .btn { padding: 0 11px; min-height: 46px; font-size: .875rem; }
     .strip { height: auto; }
     .strip .wrap { grid-template-columns: 1fr auto; gap: 2px 20px; padding-block: 10px; }
     .pulse { display: none !important; } .strip .find { grid-column: 1 / -1; gap: 28px; }
