@@ -1,0 +1,36 @@
+---
+import { profile } from '../data/site';
+---
+{/* First visit only. Without JavaScript or with reduced motion it never appears. */}
+<div id="boot" aria-hidden="true">
+  <p><span class="p">naman@portfolio:~$</span> <span id="boot-cmd"></span><span class="caret"></span></p>
+  <p id="boot-out" hidden>{profile.firstName} {profile.lastName}. {profile.tagline}</p>
+</div>
+<script is:inline>
+  (() => {
+    const root = document.documentElement;
+    try {
+      if (sessionStorage.getItem('booted') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      sessionStorage.setItem('booted', '1');
+    } catch { return; }
+    root.classList.add('booting');
+    const cmd = document.getElementById('boot-cmd');
+    const timers = [...'whoami'].map((c, i) => setTimeout(() => (cmd.textContent += c), 120 + i * 65));
+    const end = () => {
+      timers.forEach(clearTimeout);
+      root.classList.replace('booting', 'booted');
+      ['keydown', 'pointerdown', 'wheel'].forEach((e) => removeEventListener(e, end));
+    };
+    timers.push(setTimeout(() => (document.getElementById('boot-out').hidden = false), 600));
+    timers.push(setTimeout(end, 1050));
+    ['keydown', 'pointerdown', 'wheel'].forEach((e) => addEventListener(e, end, { passive: true }));
+  })();
+</script>
+<style is:global>
+  #boot { display: none; position: fixed; inset: 0; z-index: 40; background: var(--bg); padding: clamp(24px, 8vw, 96px); font: 400 clamp(.9rem, 1.6vw, 1.15rem)/1.9 var(--mono); }
+  #boot .p { color: var(--amber); }
+  #boot .caret { display: inline-block; width: .6em; height: 1.1em; vertical-align: -.2em; background: var(--text); }
+  .booting #boot { display: block; }
+  .booted #boot { display: block; pointer-events: none; animation: boot-out .35s var(--ease) forwards; }
+  @keyframes boot-out { to { opacity: 0; visibility: hidden; } }
+</style>

@@ -1,0 +1,27 @@
+{
+  "name": "portfolio",
+  "type": "module",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro check && astro build",
+    "preview": "astro preview",
+    "portrait": "node scripts/build-portrait.mjs",
+    "fonts": "node scripts/build-fonts.mjs"
+  },
+  "dependencies": {
+    "astro": "^7.5.3"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@fontsource-variable/inter": "^6.0.0",
+    "@fontsource-variable/jetbrains-mono": "^6.0.0",
+    "@fontsource-variable/space-grotesk": "^6.0.0",
+    "@fontsource/instrument-serif": "^6.0.0",
+    "playwright-core": "^1.66.1",
+    "sharp": "^0.35.6",
+    "subset-font": "^2.10.0",
+    "typescript": "^6.0.3"
+  }
+}

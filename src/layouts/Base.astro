@@ -1,0 +1,46 @@
+---
+import '../styles/global.css';
+import { site, nav, profile } from '../data/site';
+interface Props { title?: string; description?: string }
+const { title = site.title, description = site.description } = Astro.props;
+const canonical = new URL(Astro.url.pathname, site.url).href;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content="#0a0a0b" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {['space-grotesk', 'inter', 'instrument-serif-italic'].map((f) => (
+      <link rel="preload" href={`/fonts/${f}.woff2`} as="font" type="font/woff2" crossorigin />
+    ))}
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <div class="backdrop" aria-hidden="true"></div>
+    <header class="wrap">
+      <a class="mark" href="/" aria-label="Naman Pardasani, home"><span class="user">naman</span><span class="at">@portfolio</span></a>
+      <nav aria-label="Main">
+        {nav.map((n) => <a href={n.href} class:list={{ ext: n.href.startsWith('http') }}>{n.label}</a>)}
+        <a href={profile.resume} class="resume">Resume</a>
+      </nav>
+    </header>
+    <main id="main"><slot /></main>
+  </body>
+</html>
+<style>
+  header { position: absolute; inset: 0 0 auto; z-index: 10; height: 76px; display: flex; align-items: center; justify-content: space-between; }
+  a { text-decoration: none; }
+  .mark { font: 500 .9375rem var(--mono); padding: 12px 0; }
+  .user { color: var(--amber); }
+  .at { color: var(--muted); }
+  nav { display: flex; gap: clamp(18px, 2.6vw, 40px); font-size: .9375rem; }
+  nav a { padding: 12px 0; color: var(--muted); transition: color .2s; }
+  nav a:hover, nav .resume { color: var(--text); }
+  @media (max-width: 640px) { nav .ext { display: none; } }
+</style>
