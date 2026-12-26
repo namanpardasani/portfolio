@@ -34,7 +34,7 @@ const bar = document.getElementById('recorder')!;
 const tail = bar.querySelector('output')!;
 const show = (r?: Rec) => { tail.textContent = r ? `log ${String(r.seq).padStart(4, '0')}  ${r.key}` : 'log empty'; };
 show(wal.records.at(-1));
-wal.onAppend((r) => { show(r); if (!calm) tail.animate([{ color: '#ffb454' }, {}], 700); });
+wal.onAppend((r) => { show(r); if (!calm) tail.animate([{ color: '#ffb31f' }, {}], 700); });
 const kill = async (x?: number, y?: number) => {
   wal.set('page.scroll', Math.round(scrollY));
   wal.tear();

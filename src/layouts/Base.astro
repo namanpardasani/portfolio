@@ -2,8 +2,8 @@
 import '../styles/global.css';
 import Boot from '../components/Boot.astro';
 import { site, nav, profile, links, education } from '../data/site';
-interface Props { title?: string; description?: string; greet?: boolean; index?: boolean }
-const { title = site.title, description = site.description, greet = false, index = true } = Astro.props;
+interface Props { title?: string; description?: string; index?: boolean }
+const { title = site.title, description = site.description, index = true } = Astro.props;
 const canonical = new URL(Astro.url.pathname.replace(/\.html$/, '').replace(/(.)\/$/, '$1'), site.url).href;
 const og = new URL('/og.png', site.url).href;
 const name = `${profile.firstName} ${profile.lastName}`;
@@ -39,21 +39,20 @@ const updated = new Date();
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={`${name}. ${profile.tagline}`} />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#0a0a0b" />
+    <meta name="theme-color" content="#121211" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href="/icon-180.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    {(greet ? ['sofia-condensed', 'inter', 'instrument-serif-italic'] : ['inter', 'sofia-condensed']).map((f) => (
+    {['sofia-condensed', 'inter'].map((f) => (
       <link rel="preload" href={`/fonts/${f}.woff2`} as="font" type="font/woff2" crossorigin />
     ))}
     <script type="application/ld+json" is:inline set:html={JSON.stringify(schema)} />
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <div class="backdrop" aria-hidden="true"></div>
-    <Boot greet={greet} />
+    <Boot />
     <header class="wrap top">
       <a class="mark" href="/" aria-label={`${name}, home`}><span class="user">naman</span><span class="at">@portfolio</span></a>
       <nav aria-label="Main">
@@ -82,26 +81,26 @@ const updated = new Date();
 <style>
   .top { position: absolute; inset: 0 0 auto; z-index: 10; height: 76px; display: flex; align-items: center; justify-content: space-between; }
   .top a { text-decoration: none; }
-  .mark { font: 600 .9375rem var(--mono); padding: 12px 0; }
+  .mark { font: 600 1rem var(--body); padding: 12px 0; }
   .user { color: var(--amber); }
   .at { color: var(--muted); }
   nav { display: flex; align-items: center; gap: clamp(16px, 2.6vw, 40px); font-size: .9375rem; }
   nav a { padding: 12px 0; color: var(--muted); transition: color .2s; }
   nav a:hover, nav .resume { color: var(--text); }
-  nav button { font: 600 .9375rem var(--mono); width: 44px; height: 40px; border: 1px solid #3a3e44; border-radius: 4px; background: var(--bg); }
+  nav button { font: 600 .9375rem var(--mono); width: 44px; height: 40px; border: 1px solid var(--edge); border-radius: 4px; background: var(--bg); }
   nav button:hover { border-color: var(--amber); color: var(--amber); }
   @media (max-width: 720px) { nav .ext { display: none; } .at { display: none; } }
 
   .bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 40px; padding-block: 34px 100px; border-top: 1px solid var(--line); color: var(--muted); font-size: .875rem; }
 
-  #recorder { position: fixed; z-index: 20; right: 20px; bottom: 18px; display: flex; align-items: center; gap: 14px; padding: 5px 5px 5px 16px; background: #131417; border: 1px solid #34383e; border-radius: 5px; font: 400 .8125rem var(--mono); color: var(--muted); translate: 0 90px; visibility: hidden; transition: translate .35s var(--ease), visibility 0s .35s; }
+  #recorder { position: fixed; z-index: 20; right: 20px; bottom: 18px; display: flex; align-items: center; gap: 14px; padding: 5px 5px 5px 16px; background: var(--panel); border: 1px solid var(--edge); border-radius: 5px; font: 400 .8125rem var(--mono); color: var(--muted); translate: 0 90px; visibility: hidden; transition: translate .35s var(--ease), visibility 0s .35s; }
   #recorder[data-on] { translate: none; visibility: visible; transition: translate .35s var(--ease); }
   #recorder output { white-space: pre; min-width: 21ch; }
   #recorder button { min-height: 38px; padding: 0 14px; border-radius: 3px; background: var(--red); color: #170403; font: 600 .875rem var(--body); }
   #recorder button:hover { background: #ff7a70; }
   @media (max-width: 560px) { #recorder { right: 12px; bottom: 12px; padding-left: 12px; } #recorder output { min-width: 0; max-width: 9ch; overflow: hidden; } }
 
-  dialog { width: min(820px, calc(100vw - 24px)); height: min(560px, calc(100dvh - 24px)); margin: auto; padding: 0; background: #0d0e10; color: var(--text); border: 1px solid #3a3e44; border-radius: 6px; font: 400 .875rem/1.7 var(--mono); box-shadow: 0 40px 120px #000; }
+  dialog { width: min(820px, calc(100vw - 24px)); height: min(560px, calc(100dvh - 24px)); margin: auto; padding: 0; background: var(--bg); color: var(--text); border: 1px solid var(--edge); border-radius: 6px; font: 400 .875rem/1.7 var(--mono); box-shadow: 0 40px 120px #000; }
   dialog[open] { display: flex; flex-direction: column; }
   dialog::backdrop { background: rgb(5 5 6 / .78); }
   .bar { display: flex; justify-content: space-between; align-items: center; padding: 4px 6px 4px 18px; border-bottom: 1px solid var(--line); color: var(--muted); }
