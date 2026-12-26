@@ -50,26 +50,25 @@ const s = p.study;
 <style>
   article { display: grid; gap: clamp(80px, 10vw, 150px); padding-top: 130px; }
   article > :global(*) { min-width: 0; }
-  .n { font: 500 1rem var(--mono); color: var(--cyan); margin-bottom: 14px; }
+  .n { font: 600 1rem var(--mono); color: var(--cyan); margin-bottom: 14px; }
   .n span { color: var(--muted); margin-left: 16px; }
   .lead, .split { display: grid; grid-template-columns: 1fr 1fr; gap: 32px clamp(40px, 7vw, 120px); }
   .lead { margin-top: clamp(28px, 4vw, 60px); }
-  .problem { font: 500 clamp(1.7rem, 3.1vw, 3rem)/1.14 var(--display); letter-spacing: -.03em; text-wrap: balance; }
+  .problem { font: 800 var(--t-statement)/.92 var(--display); letter-spacing: -.01em; text-wrap: balance; }
   .lead div > p:first-child { font-size: 1.125rem; line-height: 1.65; }
   .links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
   .wake { color: var(--muted); font-size: .875rem; margin-top: 12px; }
-  h2 { font-size: clamp(2.1rem, 4.2vw, 3.8rem); margin-bottom: clamp(32px, 4vw, 56px); }
+  h2 { margin-bottom: clamp(32px, 4vw, 56px); }
   .split h2 { margin: 0; }
   .decisions { display: grid; grid-template-columns: 1fr 1fr; gap: 0 clamp(40px, 7vw, 120px); }
   .decisions div { border-top: 1px solid var(--line); padding-block: 28px 40px; }
-  h3 { font-size: 1.5rem; line-height: 1.15; }
   .decisions p { color: var(--muted); margin-top: 14px; }
   .split li { padding: 18px 0; border-top: 1px solid var(--line); }
   #limits li { color: var(--muted); }
   .bug { border-top: 1px solid var(--line); padding-block: 34px 40px; }
-  .bug h3 { font-size: clamp(1.5rem, 2.3vw, 2.1rem); margin-bottom: 24px; }
+  .bug h3 { font-size: clamp(2.4rem, 3.6vw, 3.6rem); margin-bottom: 24px; }
   .bug dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px 40px; }
-  dt { font: 500 .875rem var(--mono); color: var(--muted); margin-bottom: 8px; }
+  dt { font: 600 .875rem var(--mono); color: var(--muted); margin-bottom: 8px; }
   dd { margin: 0; }
   .fix dt { color: var(--amber); }
   .next { display: block; margin-top: clamp(90px, 11vw, 170px); padding-block: 60px 40px; border-top: 1px solid var(--line); text-decoration: none; overflow: hidden; }

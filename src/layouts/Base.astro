@@ -45,7 +45,7 @@ const updated = new Date();
     <link rel="apple-touch-icon" href="/icon-180.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    {(greet ? ['space-grotesk', 'inter', 'instrument-serif-italic'] : ['inter', 'sofia-condensed']).map((f) => (
+    {(greet ? ['sofia-condensed', 'inter', 'instrument-serif-italic'] : ['inter', 'sofia-condensed']).map((f) => (
       <link rel="preload" href={`/fonts/${f}.woff2`} as="font" type="font/woff2" crossorigin />
     ))}
     <script type="application/ld+json" is:inline set:html={JSON.stringify(schema)} />
@@ -82,13 +82,13 @@ const updated = new Date();
 <style>
   .top { position: absolute; inset: 0 0 auto; z-index: 10; height: 76px; display: flex; align-items: center; justify-content: space-between; }
   .top a { text-decoration: none; }
-  .mark { font: 500 .9375rem var(--mono); padding: 12px 0; }
+  .mark { font: 600 .9375rem var(--mono); padding: 12px 0; }
   .user { color: var(--amber); }
   .at { color: var(--muted); }
   nav { display: flex; align-items: center; gap: clamp(16px, 2.6vw, 40px); font-size: .9375rem; }
   nav a { padding: 12px 0; color: var(--muted); transition: color .2s; }
   nav a:hover, nav .resume { color: var(--text); }
-  nav button { font: 500 .9375rem var(--mono); width: 44px; height: 40px; border: 1px solid #3a3e44; border-radius: 4px; background: var(--bg); }
+  nav button { font: 600 .9375rem var(--mono); width: 44px; height: 40px; border: 1px solid #3a3e44; border-radius: 4px; background: var(--bg); }
   nav button:hover { border-color: var(--amber); color: var(--amber); }
   @media (max-width: 720px) { nav .ext { display: none; } .at { display: none; } }
 
