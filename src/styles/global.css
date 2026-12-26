@@ -99,6 +99,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .sel-tag { font-style: normal; left: 50%; top: 100%; translate: -50% 5px; padding: 4px 7px; background: var(--blue); color: #04101f; border-radius: 3px; white-space: nowrap; animation: sel-tag .3s .8s backwards; }
 .sel-arrow { inset: 0; translate: 100% 100%; animation: sel-arrow .9s var(--ease) backwards; }
 .sel-arrow svg { position: absolute; left: 1px; top: 1px; width: 18px; height: 20px; }
+@media (max-width: 820px) { .sel { inset: -10px -9px; } }
 @keyframes sel-box { from { clip-path: inset(0 100% 100% 0); } }
 @keyframes sel-tag { from { opacity: 0; } }
 @keyframes sel-arrow { from { translate: 0 0; } }

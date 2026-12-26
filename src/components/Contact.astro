@@ -60,5 +60,5 @@ const [user, host] = profile.email.split('@');
   .in, .lc { width: 98px; height: 86px; display: grid; place-content: center; justify-items: center; gap: 5px; color: #fff; } .in { background: #0a5cb4; outline: 2px dashed rgb(255 255 255 / .55); outline-offset: -7px; } .in b { font: 800 2.5rem/.8 var(--display); }
   .lc { background: #17130f; border: 1px solid var(--orange); border-radius: 8px; color: #ffd0a0; } .lc b { font: 600 1.4rem/1 var(--mono); color: var(--orange); }
   @media (max-width: 900px) { .top { grid-template-columns: minmax(0, 1fr); } .desk { height: 420px; margin-inline: -8px; } }
-  @media (max-width: 480px) { .cv { width: 32%; } .card { left: 41%; width: 54%; } .card small { font-size: .625rem; } .card span { font-size: .75rem; line-height: 1.35; margin-top: 4px; } .note { width: 28%; } .gh { width: 80px; height: 80px; } .in, .lc { width: 88px; height: 78px; } }
+  @media (max-width: 480px) { .note { --y: 47% !important; } .in { --x: 71% !important; } .cv { width: 32%; } .card { left: 41%; width: 54%; } .card small { font-size: .625rem; } .card span { font-size: .75rem; line-height: 1.35; margin-top: 4px; } .note { width: 28%; } .gh { width: 80px; height: 80px; } .in, .lc { width: 88px; height: 78px; } }
 </style>

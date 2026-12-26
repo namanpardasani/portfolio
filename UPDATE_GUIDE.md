@@ -33,5 +33,5 @@ You can also edit files directly on github.com. Saving there publishes too.
 ## Less common
 - **Google Search Console:** paste the verification code into `googleVerification` in `src/data/site.ts`.
 - **New address:** change it in `src/data/site.ts`, `astro.config.mjs` and `public/robots.txt`.
-- **Hero picture from a photo:** put `references/photo.jpg` in the project, then run `npm run portrait`. That folder is never uploaded.
+- **Hero portrait:** it is made from `references/photo.png` by `npm run portrait`. For a new photo, also change the crop, outline and eye position at the top of `scripts/build-portrait.mjs`. The `references/` folder is never uploaded; only the character grid in `src/data/portrait.json` is.
 - **Link preview image:** with `npm run dev` running, run `npm run og` in a second terminal.
