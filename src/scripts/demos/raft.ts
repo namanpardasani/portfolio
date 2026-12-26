@@ -41,7 +41,6 @@ export default function mount(root: HTMLElement) {
     term.textContent = String(Math.max(...raft.nodes.map((n) => n.term)));
     root.toggleAttribute('data-halted', !raft.hasQuorum);
   }
-  const hue = getComputedStyle(root).getPropertyValue('--amber');
   let w = 0, h = 0;
   const size = () => {
     const dpr = Math.min(devicePixelRatio, 2);
@@ -53,14 +52,14 @@ export default function mount(root: HTMLElement) {
   const xy = (i: number) => [(pos[i]![0] / 100) * w, (pos[i]![1] / 100) * h] as const;
   function lines() {
     ctx.clearRect(0, 0, w, h);
-    ctx.strokeStyle = 'rgb(198 200 194 / .16)';
+    ctx.strokeStyle = 'rgb(111 211 238 / .14)';
     ctx.beginPath();
     for (let i = 0; i < 5; i++) for (let j = 0; j < i; j++) if (raft.nodes[i]!.up && raft.nodes[j]!.up) { ctx.moveTo(...xy(i)); ctx.lineTo(...xy(j)); }
     ctx.stroke();
     for (const m of raft.msgs) {
       const t = (raft.now - m.sent) / (m.at - m.sent), [ax, ay] = xy(m.from), [bx, by] = xy(m.to);
       const vote = m.k === 'vote' || m.k === 'vote?', data = m.k === 'append' && m.entries.length > 0;
-      ctx.fillStyle = vote ? '#f3efe8' : data ? hue : 'rgb(198 200 194 / .6)';
+      ctx.fillStyle = vote ? '#f3efe8' : data ? '#ffb454' : 'rgb(111 211 238 / .6)';
       ctx.beginPath();
       ctx.arc(ax + (bx - ax) * t, ay + (by - ay) * t, vote || data ? 4.5 : 2.5, 0, 7);
       ctx.fill();

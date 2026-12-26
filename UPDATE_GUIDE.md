@@ -33,5 +33,5 @@ You can also edit files directly on github.com. Saving there publishes too.
 ## Less common
 - **Google Search Console:** paste the verification code into `googleVerification` in `src/data/site.ts`.
 - **New address:** change it in `src/data/site.ts`, `astro.config.mjs` and `public/robots.txt`.
-- **Project colours:** each project in `src/data/site.ts` has a `color`. Use a light colour, because the text on it is near-black.
+- **Hero picture from a photo:** put `references/photo.jpg` in the project, then run `npm run portrait`. That folder is never uploaded.
 - **Link preview image:** with `npm run dev` running, run `npm run og` in a second terminal.

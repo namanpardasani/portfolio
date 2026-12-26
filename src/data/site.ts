@@ -38,8 +38,6 @@ export interface Study {
 
 export interface Project {
   slug: string;
-  /** Poster colour. Keep it light: the text on it is near-black. */
-  color: string;
   name: string;
   tagline: string;
   /** One line: what goes wrong without this project. */
@@ -118,7 +116,6 @@ export const experience = [
 export const projects: Project[] = [
   {
     slug: 'nebuladb',
-    color: '#8fb8ff',
     name: 'NebulaDB',
     tagline: 'Crash-safe, Redis-compatible database built from scratch in Go',
     problem: 'A database says “saved”, then the process dies. Is your write still there?',
@@ -184,7 +181,6 @@ export const projects: Project[] = [
   },
   {
     slug: 'zerodrift',
-    color: '#7ed9a6',
     name: 'Zerodrift',
     tagline: 'Payments backend that stays correct under failure',
     problem: 'The network drops, the customer taps Pay again. Who gets charged twice?',
@@ -248,7 +244,6 @@ export const projects: Project[] = [
   },
   {
     slug: 'codeatlas',
-    color: '#ff9fc2',
     name: 'CodeAtlas',
     tagline: 'AI code intelligence that predicts what a code change will break',
     problem: 'You changed one function. Which of the other thousand just broke?',
@@ -317,7 +312,6 @@ export const projects: Project[] = [
   },
   {
     slug: 'flagforge',
-    color: '#f2e14c',
     name: 'FlagForge',
     tagline: 'Feature flag & experimentation platform',
     problem: 'You want to ship to 10% of users, and be able to take it back in a second.',

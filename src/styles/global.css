@@ -1,19 +1,16 @@
 @font-face { font-family: 'Inter'; src: url('/fonts/inter.woff2') format('woff2'); font-weight: 400 600; font-display: swap; }
 @font-face { font-family: 'JetBrains Mono'; src: url('/fonts/jetbrains-mono.woff2') format('woff2'); font-weight: 400 600; font-display: swap; }
+@font-face { font-family: 'Instrument Serif'; src: url('/fonts/instrument-serif-italic.woff2') format('woff2'); font-style: italic; font-display: swap; }
 
 :root {
   color-scheme: dark;
-  --ink: #121211;
-  --paper: #f0f0ec;
-  --signal: #ffb31f;
-  --bg: var(--ink);
-  --panel: #1b1b19;
-  --line: #34342f;
-  --edge: #55554e;
-  --text: #f0f0ec;
-  --muted: #aeaea6;
-  --amber: var(--signal);
-  --cyan: #c6c8c2;
+  --bg: #0a0a0b;
+  --panel: #111214;
+  --line: #24272b;
+  --text: #f3efe8;
+  --muted: #a6a39d;
+  --amber: #ffb454;
+  --cyan: #6fd3ee;
   --red: #ff5449;
   /* One headline voice. The scale runs poster > title > statement > head, so nothing sits in a gap. */
   --display: 'Sofia Condensed', 'Arial Narrow', Impact, sans-serif;
@@ -37,23 +34,25 @@ h2 { font-size: var(--t-title); line-height: .84; }
 h3 { font-size: var(--t-head); }
 p, li { text-wrap: pretty; }
 :focus-visible { outline: 2px solid var(--cyan); outline-offset: 4px; border-radius: 2px; }
-::selection { background: var(--amber); color: var(--bg); }
+::selection { background: var(--amber); color: #14100a; }
 
-/* A flat colour field. It swaps the tokens, so everything placed on it follows. */
-.field, body:has([data-top]) .top { --text: var(--ink); --muted: #2f2d28; --line: rgb(18 18 17 / .3); --edge: rgb(18 18 17 / .55); --panel: transparent; --amber: var(--ink); --cyan: var(--ink); color: var(--text); }
-.field { --bg: var(--hue, var(--signal)); background: var(--bg); }
-body:has([data-top]) .top { --bg: transparent; }
-.paper { --hue: var(--paper); }
+/* Blueprint grid, then film grain. Both fixed, neither animates. */
+.backdrop { position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    linear-gradient(rgb(111 211 238 / .035) 1px, transparent 1px) 0 0 / 64px 64px,
+    linear-gradient(90deg, rgb(111 211 238 / .035) 1px, transparent 1px) 0 0 / 64px 64px; }
+.backdrop::after { content: ''; position: absolute; inset: 0; opacity: .045;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.2 -.2'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E"); }
 
-.skip { position: fixed; left: 16px; top: -60px; z-index: 50; padding: 10px 16px; background: var(--amber); color: var(--bg); }
+.skip { position: fixed; left: 16px; top: -60px; z-index: 50; padding: 10px 16px; background: var(--amber); color: #14100a; }
 .skip:focus { top: 16px; }
 .wrap { padding-inline: var(--gutter); max-width: 1600px; margin-inline: auto; }
 
-.btn { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border: 1px solid var(--edge); border-radius: 4px;
+.btn { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border: 1px solid #3a3e44; border-radius: 4px;
   font: 600 .9375rem/1 var(--body); text-decoration: none; white-space: nowrap; transition: border-color .2s, background-color .2s, color .2s; }
 .btn:hover { border-color: var(--cyan); color: var(--cyan); }
-.btn-primary { background: var(--amber); border-color: var(--amber); color: var(--bg); font-weight: 600; }
-.btn-primary:hover { background: var(--text); border-color: var(--text); color: var(--bg); }
+.btn-primary { background: var(--amber); border-color: var(--amber); color: #14100a; font-weight: 600; }
+.btn-primary:hover { background: #ffc981; border-color: #ffc981; color: #14100a; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -69,13 +68,14 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .btn { cursor: pointer; }
 .btn:not(.btn-primary) { background: var(--bg); }
 
-/* Outline first, then it fills as you scroll. */
+/* Outline first, then it fills with light as you scroll: blueprint to building. */
 .big { --p: 1; position: relative; width: max-content; max-width: 100%; font: 800 var(--fit, 25vw)/.78 var(--cond); letter-spacing: -.02em; padding-block: .06em .1em; white-space: nowrap;
-  color: var(--bg); -webkit-text-stroke: clamp(1.6px, .22vw, 3px) var(--text); paint-order: stroke fill; }
+  color: var(--bg); -webkit-text-stroke: clamp(1.6px, .22vw, 3px) rgb(111 211 238 / .8); paint-order: stroke fill; }
 .big::after { content: attr(data-t); position: absolute; left: 0; top: 0; padding: inherit; -webkit-text-stroke: 0; color: transparent;
   background: linear-gradient(95deg, var(--text) calc(var(--p) * 125% - 25%), transparent calc(var(--p) * 125%)); -webkit-background-clip: text; background-clip: text; }
 
-.tech { display: flex; flex-wrap: wrap; gap: 4px 22px; color: var(--muted); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips li { font: 400 .8125rem/1 var(--mono); color: var(--muted); border: 1px solid var(--line); padding: 8px 10px; border-radius: 3px; }
 
 /* Below-the-fold sections are laid out one at a time after load (see main.ts), so the first screen is instant. */
 main section[data-later]:not([data-live]) { content-visibility: auto; contain-intrinsic-size: auto 1000px; }
@@ -90,7 +90,7 @@ main .case[data-later]:not([data-live]) { contain-intrinsic-size: auto 2900px; }
 .demo .verdict { color: var(--text); font: 400 .9375rem/1.55 var(--mono); }
 .demo .demo-note { font-size: .875rem; margin-top: auto; }
 .demo-actions { display: flex; flex-wrap: wrap; gap: 10px; }
-.stage { position: relative; min-height: 460px; background: #171715; border-left: 1px solid var(--line); overflow: hidden; }
+.stage { position: relative; min-height: 460px; background: #0c0d0f; border-left: 1px solid var(--line); overflow: hidden; }
 .switch { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; }
 .switch input { appearance: none; width: 46px; height: 26px; border-radius: 13px; border: 1px solid #4a4f56; background: var(--bg); position: relative; cursor: pointer; transition: background-color .2s; }
 .switch input::after { content: ''; position: absolute; left: 4px; top: 4px; width: 16px; height: 16px; border-radius: 50%; background: var(--muted); transition: translate .2s var(--ease), background-color .2s; }
@@ -104,11 +104,11 @@ main .case[data-later]:not([data-live]) { contain-intrinsic-size: auto 2900px; }
 .readout .good { color: var(--amber); }
 .raft canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .raft { min-height: 560px; }
-.raft .nodes button { position: absolute; translate: -50% -50%; width: 112px; padding: 11px 6px; display: grid; gap: 1px; background: var(--panel); border: 1px solid var(--cyan); border-radius: 4px; font: 400 .8125rem/1.35 var(--mono); color: var(--muted); transition: border-color .2s, background-color .2s, box-shadow .3s; }
+.raft .nodes button { position: absolute; translate: -50% -50%; width: 112px; padding: 11px 6px; display: grid; gap: 1px; background: #0e1518; border: 1px solid var(--cyan); border-radius: 4px; font: 400 .8125rem/1.35 var(--mono); color: var(--muted); transition: border-color .2s, background-color .2s, box-shadow .3s; }
 .raft .nodes strong { color: var(--text); font-weight: 600; }
 .raft .nodes small { font-size: .75rem; }
-.raft .nodes [data-state=leader] { border-color: var(--amber); background: var(--amber); color: var(--ink); }
-.raft .nodes [data-state=leader] :is(strong, span, small) { color: var(--ink); }
+.raft .nodes [data-state=leader] { border-color: var(--amber); background: #22180b; box-shadow: 0 0 44px rgb(255 160 60 / .3); }
+.raft .nodes [data-state=leader] span { color: var(--amber); }
 .raft .nodes [data-state=asking] { border-color: var(--text); }
 .raft .nodes [data-state=dead] { border-style: dashed; border-color: #63686f; background: var(--bg); }
 .raft .nodes [data-state=dead] span { color: var(--red); }
@@ -118,7 +118,7 @@ main .case[data-later]:not([data-live]) { contain-intrinsic-size: auto 2900px; }
 .demo[data-halted] .readout div:first-child dd { color: var(--red); }
 
 .stage.pay { display: grid; grid-template-columns: 200px 1fr; grid-template-rows: 1fr auto auto; gap: 22px 28px; padding: clamp(20px, 3vw, 40px); }
-.phone { grid-row: 1; border: 1px solid var(--edge); border-radius: 22px; padding: 30px 20px 16px; display: flex; flex-direction: column; background: var(--bg); min-height: 280px; }
+.phone { grid-row: 1; border: 1px solid #3a3e44; border-radius: 22px; padding: 30px 20px 16px; display: flex; flex-direction: column; background: var(--bg); min-height: 280px; }
 .phone .price { font: 800 4.6rem/1 var(--cond); color: var(--text); margin-bottom: auto; }
 .price span { font: 400 .52em/1 var(--body); margin-right: .06em; }
 .phone .btn { justify-content: center; min-height: 56px; touch-action: manipulation; user-select: none; }
@@ -141,30 +141,24 @@ main .case[data-later]:not([data-live]) { contain-intrinsic-size: auto 2900px; }
 
 .stage.blast { min-height: 520px; }
 .blast svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.blast line { stroke: rgb(198 200 194 / .2); transition: stroke .25s var(--d, 0s), stroke-width .25s var(--d, 0s); }
+.blast line { stroke: rgb(111 211 238 / .18); transition: stroke .25s var(--d, 0s), stroke-width .25s var(--d, 0s); }
 .blast line.on { stroke: var(--amber); stroke-width: 2; }
-.fns button { position: absolute; translate: -50% -50%; min-height: 40px; padding: 0 12px; background: var(--panel); border: 1px solid var(--edge); border-radius: 4px; font: 400 .8125rem/1 var(--mono); color: var(--muted); transition: background-color .25s var(--d, 0s), border-color .25s var(--d, 0s), color .25s var(--d, 0s), box-shadow .25s var(--d, 0s); }
+.fns button { position: absolute; translate: -50% -50%; min-height: 40px; padding: 0 12px; background: #0e1518; border: 1px solid #33474e; border-radius: 4px; font: 400 .8125rem/1 var(--mono); color: var(--muted); transition: background-color .25s var(--d, 0s), border-color .25s var(--d, 0s), color .25s var(--d, 0s), box-shadow .25s var(--d, 0s); }
 .fns .test { border-style: dashed; }
 .fns button:hover { border-color: var(--text); }
 .fns [data-hit=source] { background: var(--red); border-color: var(--red); color: #170403; font-weight: 600; }
-.fns [data-hit=yes] { color: var(--text); border-color: var(--amber); background: color-mix(in srgb, var(--amber) calc(var(--s) * 36%), var(--panel)); }
+.fns [data-hit=yes] { color: var(--text); border-color: var(--amber); background: linear-gradient(rgb(255 160 60 / calc(var(--s) * .62)) 0 0), #0e1518; box-shadow: 0 0 calc(var(--s) * 60px) rgb(255 160 60 / .4); }
 
 .stage.rollout { display: flex; flex-direction: column; justify-content: center; gap: 28px; padding: clamp(20px, 4vw, 56px); }
 .users { display: grid; grid-template-columns: repeat(20, 1fr); gap: clamp(7px, 1.1vw, 15px); }
-.users i { aspect-ratio: 1; border-radius: 50%; border: 1px solid var(--edge); transition: background-color .18s, border-color .18s, box-shadow .18s; }
-.users .on { background: var(--amber); border-color: var(--amber); }
+.users i { aspect-ratio: 1; border-radius: 50%; border: 1px solid #3c4d53; transition: background-color .18s, border-color .18s, box-shadow .18s; }
+.users .on { background: var(--amber); border-color: var(--amber); box-shadow: 0 0 16px rgb(255 160 60 / .4); }
 .rollout .verdict { max-width: none; min-height: 3.1em; }
 .range { width: 100%; display: grid; gap: 4px; }
 .range span { display: flex; justify-content: space-between; align-items: baseline; }
 .range output { font: 800 3.4rem/.85 var(--cond); color: var(--amber); }
 .range input { width: 100%; height: 44px; accent-color: var(--amber); cursor: grab; }
 
-/* Every other project puts its stage on the left. */
-@media (min-width: 901px) {
-  .flip .demo { grid-template-columns: 8fr minmax(280px, 5fr); }
-  .flip .demo-copy { order: 1; }
-  .flip .stage { border-left: 0; border-right: 1px solid var(--line); }
-}
 @media (max-width: 900px) {
   .demo { grid-template-columns: minmax(0, 1fr); margin-inline: calc(var(--gutter) * -1); border-inline: 0; }
   .demo-copy { padding: 32px var(--gutter); }

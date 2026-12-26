@@ -7,7 +7,7 @@ import Background from '../components/Background.astro';
 import Contact from '../components/Contact.astro';
 import { projects } from '../data/site';
 ---
-<Base>
+<Base greet>
   <Hero />
   <About />
   <div id="projects">{projects.map((p, i) => <CaseStudy project={p} index={i} />)}</div>
