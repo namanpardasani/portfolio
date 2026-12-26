@@ -1,6 +1,6 @@
-// Browser checks: node scripts/check.mjs <screenshotDir> [baseUrl]. Everything runs in parallel.
+// Browser checks: node scripts/check.mjs <screenshotDir> [baseUrl] [job,job]. Everything named runs in parallel.
 import { chromium } from 'playwright-core';
-const [out, base = 'http://localhost:4330'] = process.argv.slice(2);
+const [out, base = 'http://localhost:4330', only] = process.argv.slice(2);
 const browser = await chromium.launch({ channel: 'msedge' });
 const D = { width: 1440, height: 900 }, M = { width: 390, height: 844 };
 let bad = 0;
@@ -70,7 +70,7 @@ const jobs = {
     const y = await p.evaluate(() => scrollY);
     const nav = p.waitForEvent('load');
     await p.click('#recorder button'); await p.waitForTimeout(450); await p.screenshot({ path: `${out}/crash-1.png` });
-    await nav; await p.waitForTimeout(1300); await p.screenshot({ path: `${out}/crash-2.png` });
+    await nav; await p.waitForFunction(() => /acknowledged records lost/.test(document.querySelector('#recovery')?.innerText ?? ''), null, { timeout: 10000 }).catch(() => {}); await p.screenshot({ path: `${out}/crash-2.png` });
     const rec = await p.locator('#recovery').innerText();
     ok('crash: torn record found, zero lost', /half written \(\d+ bytes\)/.test(rec) && /recovered\. 0 acknowledged/.test(rec), rec.split('\n').at(-1));
     await p.waitForTimeout(1500); await p.waitForSelector('#demo-zerodrift[data-ready]');
@@ -150,7 +150,7 @@ const jobs = {
     if (nojs) { ok('no JavaScript: name and drawings visible', await nojs.locator('h1').isVisible()); }
   },
 };
-await Promise.all(Object.entries(jobs).map(([n, f]) => Promise.race([f(), new Promise((_, r) => setTimeout(r, 48000, new Error('timeout')))]).catch((e) => ok(n, false, String(e).slice(0, 300)))));
+await Promise.all(Object.entries(jobs).filter(([n]) => !only || only.split(',').includes(n)).map(([n, f]) => Promise.race([f(), new Promise((_, r) => setTimeout(r, 48000, new Error('timeout')))]).catch((e) => ok(n, false, String(e).slice(0, 300)))));
 await browser.close();
 console.log(bad ? `${bad} failed` : 'all passed');
 process.exit(bad ? 1 : 0);

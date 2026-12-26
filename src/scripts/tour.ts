@@ -18,7 +18,7 @@ const project = (slug: string, name: string, act: Chapter['act']): Chapter[] => 
 const chapters: Chapter[] = [
   { name: 'Hello', at: '.hero', hold: 2200 },
   { name: 'What I do', at: '#about', hold: 2800, go: 3600 },
-  ...project('nebuladb', 'NebulaDB', async (live) => { await wait(1500); await tap('#demo-nebuladb [data-kill]', 1, 0, live); }),
+  ...project('nebuladb', 'NebulaDB', async (live) => { await wait(1500); while (live() && !$('#demo-nebuladb [data-state=leader]')) await wait(100); await tap('#demo-nebuladb [data-kill]', 1, 0, live); }),
   ...project('zerodrift', 'Zerodrift', async (live) => { await wait(600); await tap('#demo-zerodrift [data-pay]', 9, 260, live); }),
   ...project('codeatlas', 'CodeAtlas', async (live) => {
     for (const name of ['hashToken', 'runQuery', 'roundMoney']) { await wait(1200); if (live()) [...document.querySelectorAll<HTMLElement>('#demo-codeatlas .fns button')].find((b) => b.textContent === name)?.click(); }
