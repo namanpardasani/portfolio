@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://namanpardasani.vercel.app/sitemap-index.xml

@@ -1,0 +1,10 @@
+---
+import Raft from './demos/Raft.astro';
+import Pay from './demos/Pay.astro';
+import Blast from './demos/Blast.astro';
+import Rollout from './demos/Rollout.astro';
+/** A project without an entry here simply has no demo. */
+const map: Record<string, any> = { nebuladb: Raft, zerodrift: Pay, codeatlas: Blast, flagforge: Rollout };
+const It = map[Astro.props.slug as string];
+---
+{It && <It />}

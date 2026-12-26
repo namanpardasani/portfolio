@@ -1,0 +1,37 @@
+# How to update this site
+
+Every push to `main` makes Vercel rebuild and publish the site in about a minute. There is nothing else to deploy.
+
+## Change text, links, numbers, skills
+Edit **`src/data/site.ts`**. Everything on the site comes from that file.
+
+## Replace the resume
+Overwrite **`public/resume.pdf`** and keep the file name.
+
+## Add a project
+In `src/data/site.ts`, copy a whole project block inside `projects`, then change it. The order in the list is the order on the page. The new project gets its section, drawing, page, sitemap entry and terminal command automatically.
+
+- `slug` is the address: `/projects/your-slug`. Use lowercase letters, numbers and dashes.
+- `diagram` is a grid. `at: [column, row]` starts from 0, and `edges` connects boxes by `id`.
+- A project without an interactive demo simply does not show one.
+
+## See changes before publishing
+```sh
+npm install      # first time only
+npm run dev      # open http://localhost:4321
+npm run build    # catches mistakes such as a missing field
+```
+
+## Publish
+```sh
+git add -A
+git commit -m "Update resume"
+git push
+```
+You can also edit files directly on github.com. Saving there publishes too.
+
+## Less common
+- **Google Search Console:** paste the verification code into `googleVerification` in `src/data/site.ts`.
+- **New address:** change it in `src/data/site.ts`, `astro.config.mjs` and `public/robots.txt`.
+- **Hero picture from a photo:** put `references/photo.jpg` in the project, then run `npm run portrait`. That folder is never uploaded.
+- **Link preview image:** with `npm run dev` running, run `npm run og` in a second terminal.

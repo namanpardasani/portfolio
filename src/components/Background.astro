@@ -1,0 +1,44 @@
+---
+import { experience, education, skills, achievements } from '../data/site';
+const groups = Object.entries(skills);
+---
+<section id="experience" class="wrap" data-later>
+  <h2>Where I have been</h2>
+  <div class="rows">
+    {experience.map((e) => (
+      <article>
+        <p class="when">{e.period}</p>
+        <div><h3>{e.role}</h3><p class="org">{e.company}</p><ul>{e.points.map((x) => <li>{x}</li>)}</ul></div>
+      </article>
+    ))}
+    <article>
+      <p class="when">{education.period}</p>
+      <div><h3>{education.degree}</h3><p class="org">{education.school}. CGPA {education.cgpa}</p></div>
+    </article>
+    <article>
+      <p class="when">Along the way</p>
+      <ul class="wins">{achievements.map((a) => <li>{a}</li>)}</ul>
+    </article>
+  </div>
+</section>
+<section id="skills" class="wrap" data-later>
+  <h2>What I work with</h2>
+  <div class="term">
+    <p><span class="u">naman@portfolio:~$</span> cat skills.json</p>
+    <pre tabindex="0" aria-label="Skills"><code>{'{\n'}{groups.map(([k, v], i) => <><span class="k">  "{k}"</span>: [<span class="v">{v.map((x) => `"${x}"`).join(', ')}</span>]{i < groups.length - 1 ? ',' : ''}{'\n'}</>)}{'}'}</code></pre>
+  </div>
+</section>
+<style>
+  section { padding-top: clamp(100px, 13vw, 190px); }
+  h2 { font-size: clamp(2.2rem, 4.6vw, 4.2rem); margin-bottom: clamp(36px, 5vw, 64px); }
+  article { display: grid; grid-template-columns: 1fr 2.4fr; gap: 10px 40px; padding-block: 34px; border-top: 1px solid var(--line); }
+  .when { font: 400 .9375rem/1.7 var(--mono); color: var(--cyan); }
+  h3 { font-size: 1.6rem; }
+  .org { margin-top: 8px; }
+  li { color: var(--muted); max-width: 68ch; margin-top: 12px; }
+  .wins { columns: 2; column-gap: 40px; } .wins li { margin: 0 0 12px; break-inside: avoid; color: var(--text); }
+  .term { background: var(--panel); border: 1px solid var(--line); padding: clamp(20px, 3vw, 44px); font: 400 clamp(.8125rem, 1.15vw, 1rem)/1.9 var(--mono); }
+  .u, .k { color: var(--amber); } .v { color: var(--text); }
+  pre { font: inherit; color: var(--muted); white-space: pre-wrap; margin-top: 8px; }
+  @media (max-width: 720px) { article { grid-template-columns: 1fr; } .wins { columns: 1; } }
+</style>

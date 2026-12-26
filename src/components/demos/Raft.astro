@@ -1,0 +1,16 @@
+---
+---
+<div class="demo" id="demo-nebuladb" data-demo="raft">
+  <div class="demo-copy">
+    <h3>Kill the leader.</h3>
+    <p>Five nodes agree on every write. Click any node to kill it, and click again to bring it back. Kill three and the cluster stops accepting writes instead of making promises it cannot keep.</p>
+    <dl class="readout">
+      <div><dt>writes acknowledged</dt><dd data-acked>0</dd></div>
+      <div><dt>acknowledged writes lost</dt><dd data-lost class="good">0</dd></div>
+      <div><dt>term</dt><dd data-term>0</dd></div>
+    </dl>
+    <div class="demo-actions"><button class="btn btn-primary" data-kill>kill -9 the leader</button><button class="btn" data-revive>Restart all</button></div>
+    <p class="demo-note">A small working Raft running in your browser: elections, log replication, commit by majority. It explains the idea and is not NebulaDB itself.</p>
+  </div>
+  <div class="stage raft"><canvas aria-hidden="true"></canvas><div class="nodes"></div><ol class="events" aria-live="polite"></ol></div>
+</div>

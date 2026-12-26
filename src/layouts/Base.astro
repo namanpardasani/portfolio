@@ -1,9 +1,22 @@
 ---
 import '../styles/global.css';
-import { site, nav, profile } from '../data/site';
-interface Props { title?: string; description?: string }
-const { title = site.title, description = site.description } = Astro.props;
-const canonical = new URL(Astro.url.pathname, site.url).href;
+import Boot from '../components/Boot.astro';
+import { site, nav, profile, links, education } from '../data/site';
+interface Props { title?: string; description?: string; greet?: boolean; index?: boolean }
+const { title = site.title, description = site.description, greet = false, index = true } = Astro.props;
+const canonical = new URL(Astro.url.pathname.replace(/\.html$/, '').replace(/(.)\/$/, '$1'), site.url).href;
+const og = new URL('/og.png', site.url).href;
+const name = `${profile.firstName} ${profile.lastName}`;
+const schema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'Person', '@id': site.url + '/#person', name, url: site.url, image: og, jobTitle: 'Software Engineering Student', email: `mailto:${profile.email}`,
+      alumniOf: { '@type': 'CollegeOrUniversity', name: education.school }, address: { '@type': 'PostalAddress', addressLocality: 'Jaipur', addressCountry: 'IN' },
+      knowsAbout: ['Distributed systems', 'Databases', 'Backend engineering', 'Payments', 'Developer tools'], sameAs: Object.values(links) },
+    { '@type': 'WebSite', '@id': site.url + '/#website', url: site.url, name, description: site.description, inLanguage: 'en', publisher: { '@id': site.url + '/#person' } },
+  ],
+};
+const updated = new Date();
 ---
 <!doctype html>
 <html lang="en">
@@ -12,35 +25,95 @@ const canonical = new URL(Astro.url.pathname, site.url).href;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    {!index && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={canonical} />
+    {/* GOOGLE SEARCH CONSOLE: set site.googleVerification in src/data/site.ts */}
+    {site.googleVerification && <meta name="google-site-verification" content={site.googleVerification} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={og} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${name}. ${profile.tagline}`} />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#0a0a0b" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    {['space-grotesk', 'inter', 'instrument-serif-italic'].map((f) => (
+    <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/icon-180.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    {(greet ? ['space-grotesk', 'inter', 'instrument-serif-italic'] : ['inter', 'sofia-condensed']).map((f) => (
       <link rel="preload" href={`/fonts/${f}.woff2`} as="font" type="font/woff2" crossorigin />
     ))}
-    <slot name="head" />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(schema)} />
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <div class="backdrop" aria-hidden="true"></div>
-    <header class="wrap">
-      <a class="mark" href="/" aria-label="Naman Pardasani, home"><span class="user">naman</span><span class="at">@portfolio</span></a>
+    <Boot greet={greet} />
+    <header class="wrap top">
+      <a class="mark" href="/" aria-label={`${name}, home`}><span class="user">naman</span><span class="at">@portfolio</span></a>
       <nav aria-label="Main">
-        {nav.map((n) => <a href={n.href} class:list={{ ext: n.href.startsWith('http') }}>{n.label}</a>)}
+        {nav.map((n, i) => <a href={n.href} class:list={{ ext: i > 0 }}>{n.label}</a>)}
         <a href={profile.resume} class="resume">Resume</a>
+        <button data-terminal aria-label="Open terminal" title="Press / to open">&gt;_</button>
       </nav>
     </header>
     <main id="main"><slot /></main>
+    <footer class="wrap bottom">
+      <p>Designed and built by {name}. Updated <time datetime={updated.toISOString().slice(0, 10)}>{updated.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: profile.timeZone })}</time>.</p>
+      <p>This page keeps a write-ahead log in your browser, and nowhere else. <a href={site.source}>Read the source</a></p>
+    </footer>
+
+    <div id="recorder"><output aria-label="Latest log record"></output><button type="button">Kill this website</button></div>
+
+    <dialog id="terminal" aria-label="Terminal">
+      <div class="bar"><span>naman@portfolio</span><button data-close aria-label="Close terminal">esc</button></div>
+      <div class="out" aria-live="polite"></div>
+      <form><label for="cmd">$</label><input id="cmd" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-label="Command" /></form>
+      <div class="quick">{['help', 'projects', 'wal', 'kill -9 site', 'sudo hire naman'].map((c) => <button type="button" data-run={c}>{c}</button>)}</div>
+    </dialog>
+    <script>import '../scripts/main';</script>
   </body>
 </html>
 <style>
-  header { position: absolute; inset: 0 0 auto; z-index: 10; height: 76px; display: flex; align-items: center; justify-content: space-between; }
-  a { text-decoration: none; }
+  .top { position: absolute; inset: 0 0 auto; z-index: 10; height: 76px; display: flex; align-items: center; justify-content: space-between; }
+  .top a { text-decoration: none; }
   .mark { font: 500 .9375rem var(--mono); padding: 12px 0; }
   .user { color: var(--amber); }
   .at { color: var(--muted); }
-  nav { display: flex; gap: clamp(18px, 2.6vw, 40px); font-size: .9375rem; }
+  nav { display: flex; align-items: center; gap: clamp(16px, 2.6vw, 40px); font-size: .9375rem; }
   nav a { padding: 12px 0; color: var(--muted); transition: color .2s; }
   nav a:hover, nav .resume { color: var(--text); }
-  @media (max-width: 640px) { nav .ext { display: none; } }
+  nav button { font: 500 .9375rem var(--mono); width: 44px; height: 40px; border: 1px solid #3a3e44; border-radius: 4px; background: var(--bg); }
+  nav button:hover { border-color: var(--amber); color: var(--amber); }
+  @media (max-width: 720px) { nav .ext { display: none; } .at { display: none; } }
+
+  .bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 40px; padding-block: 34px 100px; border-top: 1px solid var(--line); color: var(--muted); font-size: .875rem; }
+
+  #recorder { position: fixed; z-index: 20; right: 20px; bottom: 18px; display: flex; align-items: center; gap: 14px; padding: 5px 5px 5px 16px; background: #131417; border: 1px solid #34383e; border-radius: 5px; font: 400 .8125rem var(--mono); color: var(--muted); translate: 0 90px; visibility: hidden; transition: translate .35s var(--ease), visibility 0s .35s; }
+  #recorder[data-on] { translate: none; visibility: visible; transition: translate .35s var(--ease); }
+  #recorder output { white-space: pre; min-width: 21ch; }
+  #recorder button { min-height: 38px; padding: 0 14px; border-radius: 3px; background: var(--red); color: #170403; font: 600 .875rem var(--body); }
+  #recorder button:hover { background: #ff7a70; }
+  @media (max-width: 560px) { #recorder { right: 12px; bottom: 12px; padding-left: 12px; } #recorder output { min-width: 0; max-width: 9ch; overflow: hidden; } }
+
+  dialog { width: min(820px, calc(100vw - 24px)); height: min(560px, calc(100dvh - 24px)); margin: auto; padding: 0; background: #0d0e10; color: var(--text); border: 1px solid #3a3e44; border-radius: 6px; font: 400 .875rem/1.7 var(--mono); box-shadow: 0 40px 120px #000; }
+  dialog[open] { display: flex; flex-direction: column; }
+  dialog::backdrop { background: rgb(5 5 6 / .78); }
+  .bar { display: flex; justify-content: space-between; align-items: center; padding: 4px 6px 4px 18px; border-bottom: 1px solid var(--line); color: var(--muted); }
+  .bar button { min-height: 40px; padding: 0 14px; }
+  .out { flex: 1; overflow: auto; padding: 16px 18px; overscroll-behavior: contain; }
+  .out :global(p) { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--muted); }
+  .out :global(.cmd) { color: var(--text); margin-top: .7em; }
+  .out :global(.err) { color: var(--red); } .out :global(.ok) { color: var(--amber); }
+  .out :global(a) { color: var(--cyan); text-underline-offset: 3px; }
+  form { display: flex; align-items: center; gap: 10px; padding: 0 18px; border-top: 1px solid var(--line); color: var(--amber); }
+  input { flex: 1; min-width: 0; height: 50px; background: none; border: 0; outline: 0; color: var(--text); font: 400 1rem var(--mono); }
+  .quick { display: flex; gap: 8px; overflow-x: auto; padding: 0 14px 14px; }
+  .quick button { flex: none; min-height: 36px; padding: 0 12px; border: 1px solid var(--line); border-radius: 3px; color: var(--muted); }
+  .quick button:hover { color: var(--text); border-color: var(--muted); }
 </style>

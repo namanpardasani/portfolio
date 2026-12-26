@@ -1,0 +1,21 @@
+---
+import type { Metric } from '../data/site';
+interface Props { metrics: Metric[] }
+---
+<dl>
+  {Astro.props.metrics.map((m) => <div><dt>{m.label}</dt><dd data-count>{m.value}</dd></div>)}
+</dl>
+<style>
+  dl { display: grid; grid-template-columns: repeat(4, 1fr); border-block: 1px solid var(--line); }
+  div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 12px; padding: 30px 28px 34px; border-left: 1px solid var(--line); }
+  div:first-child { padding-left: 0; border-left: 0; }
+  dd { font: 800 clamp(3.4rem, 6vw, 6rem)/.8 var(--cond); color: var(--amber); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  dt { color: var(--muted); font-size: .9375rem; line-height: 1.45; max-width: 28ch; }
+  @media (max-width: 900px) {
+    dl { grid-template-columns: 1fr 1fr; }
+    div { padding: 24px 16px 26px; min-width: 0; }
+    dd { font-size: clamp(2.2rem, 11.8vw, 5rem); }
+    div:nth-child(odd) { padding-left: 0; border-left: 0; }
+    div:nth-child(n + 3) { border-top: 1px solid var(--line); }
+  }
+</style>

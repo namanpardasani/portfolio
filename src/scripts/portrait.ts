@@ -29,7 +29,9 @@ let raf = 0, last = 0, visible = false;
 const pointer = { x: 0, y: 0, on: false };
 const spot = { x: 0, y: 0 };
 
-function setup() {
+let job = 0;
+/** Draws the still picture a few rows per frame, so it prints itself and never blocks the page. */
+function setup(done = () => {}) {
   const size = canvas.clientWidth;
   if (!size) return;
   const dpr = Math.min(devicePixelRatio || 1, 2);
@@ -41,13 +43,21 @@ function setup() {
   layer.font = ctx.font = font;
   layer.textAlign = ctx.textAlign = 'center';
   layer.textBaseline = ctx.textBaseline = 'middle';
-  for (let i = 0; i < lv.length; i++) {
-    const l = lv[i]!;
-    if (!l) continue;
-    layer.fillStyle = palette[l]!;
-    layer.fillText(glyph[i]!, ((i % cols) + 0.5) * cw, (Math.floor(i / cols) + 0.5) * ch);
-  }
-  ctx.drawImage(still, 0, 0);
+  const mine = ++job;
+  let i = 0;
+  const rowsPerFrame = calm.matches ? rows : 4;
+  const print = () => {
+    if (mine !== job) return;
+    for (const end = Math.min(lv.length, i + cols * rowsPerFrame); i < end; i++) {
+      const l = lv[i]!;
+      if (!l) continue;
+      layer.fillStyle = palette[l]!;
+      layer.fillText(glyph[i]!, ((i % cols) + 0.5) * cw, (Math.floor(i / cols) + 0.5) * ch);
+    }
+    if (!crash) { ctx.clearRect(0, 0, w, w); ctx.drawImage(still, 0, 0); }
+    if (i < lv.length) requestAnimationFrame(print); else done();
+  };
+  print();
 }
 
 // Click to crash it: characters scatter, then return in the order they were "logged".
@@ -148,13 +158,14 @@ function loop(t: number) {
 const wake = () => { if (!raf && w && visible && !calm.matches) raf = requestAnimationFrame(loop); };
 
 function start() {
-  setup();
+  let printed = false;
+  setup(() => { printed = true; wake(); });
   spot.x = spot.y = w / 2;
   let size = canvas.clientWidth;
   new ResizeObserver(() => {
     if (canvas.clientWidth !== size) { size = canvas.clientWidth; setup(); }
   }).observe(canvas);
-  new IntersectionObserver(([e]) => { visible = e!.isIntersecting; wake(); }).observe(canvas);
+  new IntersectionObserver(([e]) => { visible = e!.isIntersecting; if (printed) wake(); }).observe(canvas);
   document.addEventListener('visibilitychange', wake);
   calm.addEventListener('change', () => { setup(); wake(); });
   addEventListener('pointermove', (e) => {
@@ -171,4 +182,5 @@ function start() {
   document.documentElement.addEventListener('pointerleave', () => (pointer.on = false));
 }
 
-document.fonts.load('600 12px "JetBrains Mono"').catch(() => {}).then(start);
+const whenIdle = window.requestIdleCallback ?? ((f: () => void) => setTimeout(f, 50));
+document.fonts.load('600 12px "JetBrains Mono"').catch(() => {}).then(() => whenIdle(start));

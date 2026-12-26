@@ -5,3 +5,9 @@ dist/
 .env*
 # private source material (photo, resume originals)
 references/
+
+# local design tooling and reports
+.agents/
+.claude/
+.hallmark/
+skills-lock.json

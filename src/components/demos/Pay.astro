@@ -1,0 +1,25 @@
+---
+---
+<div class="demo" id="demo-zerodrift" data-demo="pay">
+  <div class="demo-copy">
+    <h3>Tap pay as fast as you can.</h3>
+    <p>Every tap sends another request for the same order. With an idempotency key, the first one moves the money and the rest get the same answer back. Then switch the key off and try again.</p>
+    <label class="switch"><input type="checkbox" checked data-idem /><span>Idempotency key</span></label>
+    <p class="demo-note">A simplified explainer. No money, no server.</p>
+  </div>
+  <div class="stage pay">
+    <div class="phone">
+      <p class="shop">Order <span data-order>1</span></p>
+      <p class="price"><span>₹</span>500</p>
+      <button class="btn btn-primary" data-pay>Pay ₹500</button>
+      <button class="linkish" data-new>New order</button>
+    </div>
+    <div class="requests" aria-hidden="true"></div>
+    <table>
+      <caption>Ledger</caption>
+      <thead><tr><th>Account</th><th>Debit</th><th>Credit</th></tr></thead>
+      <tbody><tr><td>Customer</td><td data-debit>0</td><td></td></tr><tr><td>Merchant</td><td></td><td data-credit>0</td></tr></tbody>
+    </table>
+    <p class="verdict" data-verdict role="status">Waiting for the first tap.</p>
+  </div>
+</div>

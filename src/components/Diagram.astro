@@ -1,0 +1,80 @@
+---
+import type { Diagram } from '../data/site';
+interface Props { diagram: Diagram; name: string }
+const { diagram: d, name } = Astro.props;
+type P = [number, number];
+
+/** Lays the same graph out twice: across for wide screens, down for phones. */
+function layout(tall: boolean) {
+  const W = tall ? 360 : 1200;
+  const colGap = tall ? 84 : W / d.cols;
+  const rowGap = tall ? W / d.rows : 138;
+  const H = tall ? colGap * d.cols : rowGap * d.rows;
+  const bw = tall ? Math.min(rowGap * 0.9, 150) : colGap * 0.8;
+  const bh = tall ? 44 : 68;
+  const put = ([c, r]: P): P => (tall ? [(r + 0.5) * rowGap, (c + 0.5) * colGap] : [(c + 0.5) * colGap, (r + 0.5) * rowGap]);
+  const at = new Map(d.nodes.map((n) => [n.id, n.at]));
+  // Along the flow (columns), then across it (rows). Phones swap the two.
+  const halfC = tall ? bh / 2 / colGap : bw / 2 / colGap;
+  const halfR = tall ? bw / 2 / rowGap : bh / 2 / rowGap;
+  const line = (pts: P[]) => 'M' + pts.map((p) => put(p).map((v) => v.toFixed(1)).join(' ')).join('L');
+  const edges = d.edges.map(([a, b]) => {
+    const [ac, ar] = at.get(a)!, [bc, br] = at.get(b)!;
+    if (ar === br) { const s = Math.sign(bc - ac); return line([[ac + s * halfC, ar], [bc - s * halfC, br]]); }
+    const s = Math.sign(br - ar);
+    if (ac === bc) return line([[ac, ar + s * halfR], [bc, br - s * halfR]]);
+    const mid = br - s * 0.5;
+    return line([[ac, ar + s * halfR], [ac, mid], [bc, mid], [bc, br - s * halfR]]);
+  });
+  // Everything appears in flow order, left to right.
+  const span = d.cols + d.rows * 0.4;
+  const nodes = d.nodes.map((n) => ({ ...n, p: put(n.at), i: ((n.at[0] + n.at[1] * 0.4) / span) * 0.8 }));
+  const order = new Map(nodes.map((n) => [n.id, n.i]));
+  return { W, H, bw, bh, nodes, tall, edges: edges.map((path, i) => ({ path, i: Math.max(0, Math.min(order.get(d.edges[i]![0])!, order.get(d.edges[i]![1])!)) + 0.05 })) };
+}
+const text = `${name} architecture: ` + d.edges.map(([a, b]) => `${d.nodes.find((n) => n.id === a)!.label} to ${d.nodes.find((n) => n.id === b)!.label}`).join(', ');
+---
+<figure class="diagram" data-scrub>
+  {[layout(false), layout(true)].map((g, v) => (
+    <svg class={g.tall ? 'tall' : 'wide'} viewBox={`-4 -4 ${g.W + 8} ${g.H + 8}`} role="img" aria-label={v ? undefined : text} aria-hidden={v ? 'true' : undefined} data-packets>
+      {g.edges.map((e) => <path class="edge" d={e.path} pathLength="1" style={`--i:${e.i.toFixed(3)}`} />)}
+      {g.edges.map((e, n) => (
+        <circle class="packet" r={g.tall ? 2.6 : 4}>
+          <animateMotion path={e.path} dur={`${(1.7 + (n % 3) * 0.35).toFixed(2)}s`} begin={`-${(n * 0.31 + 0.01).toFixed(2)}s`} repeatCount="indefinite" />
+        </circle>
+      ))}
+      {g.nodes.map((n) => (
+        <g class:list={['node', { key: n.key }]} style={`--i:${n.i.toFixed(3)}`} transform={`translate(${n.p[0].toFixed(1)} ${n.p[1].toFixed(1)})`}>
+          <rect class="ghost-box" x={-g.bw / 2} y={-g.bh / 2} width={g.bw} height={g.bh} />
+          <g class="live-box">
+            <rect x={-g.bw / 2} y={-g.bh / 2} width={g.bw} height={g.bh} />
+            <text y={n.sub && !g.tall ? -5 : 5} class="label">{n.label}</text>
+            {n.sub && !g.tall && <text y="17" class="sub">{n.sub}</text>}
+          </g>
+        </g>
+      ))}
+    </svg>
+  ))}
+  <figcaption>{d.caption}</figcaption>
+</figure>
+<style>
+  .diagram { --p: 1; }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .tall { display: none; }
+  .edge { fill: none; stroke: var(--cyan); stroke-width: 1.5; stroke-dasharray: 1; stroke-dashoffset: calc(1 - clamp(0, (var(--p) - var(--i)) * 6, 1)); opacity: .75; }
+  .packet { fill: var(--amber); opacity: clamp(0, (var(--p) - .93) * 20, 1); }
+  .ghost-box { fill: none; stroke: rgb(111 211 238 / .28); stroke-dasharray: 3 5; }
+  .live-box { opacity: clamp(0, (var(--p) - var(--i)) * 8, 1); }
+  .live-box rect { fill: #0e1518; stroke: var(--cyan); }
+  .key .live-box rect { fill: #1c140a; stroke: var(--amber); }
+  text { text-anchor: middle; font-family: var(--mono); }
+  .label { fill: var(--text); font-size: 16px; font-weight: 600; }
+  .key .label { fill: var(--amber); }
+  .sub { fill: var(--muted); font-size: 12px; }
+  figcaption { color: var(--muted); max-width: 60ch; margin-top: 28px; }
+  @media (max-width: 820px) {
+    .wide { display: none; } .tall { display: block; max-width: 460px; margin-inline: auto; }
+    .tall .label { font-size: 11.5px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .packet { display: none; } }
+</style>

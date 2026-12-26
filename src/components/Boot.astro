@@ -1,18 +1,30 @@
 ---
 import { profile } from '../data/site';
+interface Props { greet?: boolean }
+const greet = Astro.props.greet ?? false;
 ---
-{/* First visit only. Without JavaScript or with reduced motion it never appears. */}
-<div id="boot" aria-hidden="true">
-  <p><span class="p">naman@portfolio:~$</span> <span id="boot-cmd"></span><span class="caret"></span></p>
-  <p id="boot-out" hidden>{profile.firstName} {profile.lastName}. {profile.tagline}</p>
+{/* A greeting on the first visit, or a recovery screen after the page was killed. */}
+<div id="boot">
+  <div id="hello" aria-hidden="true">
+    <p><span class="p">naman@portfolio:~$</span> <span id="boot-cmd"></span><span class="caret"></span></p>
+    <p id="boot-out" hidden>{profile.firstName} {profile.lastName}. {profile.tagline}</p>
+  </div>
+  <div id="recovery" role="status"></div>
 </div>
-<script is:inline>
+<script is:inline define:vars={{ greet }}>
   (() => {
-    const root = document.documentElement;
+    const root = document.documentElement, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let first = false;
     try {
-      if (sessionStorage.getItem('booted') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if (sessionStorage.getItem('killed')) {
+        root.classList.add('recovering');
+        setTimeout(() => root.classList.remove('recovering'), 6000);
+        return;
+      }
+      first = !sessionStorage.getItem('booted');
       sessionStorage.setItem('booted', '1');
     } catch { return; }
+    if (!first || !greet || calm || location.hash) return;
     root.classList.add('booting');
     const cmd = document.getElementById('boot-cmd');
     const timers = [...'whoami'].map((c, i) => setTimeout(() => (cmd.textContent += c), 120 + i * 65));
@@ -27,10 +39,13 @@ import { profile } from '../data/site';
   })();
 </script>
 <style is:global>
-  #boot { display: none; position: fixed; inset: 0; z-index: 40; background: var(--bg); padding: clamp(24px, 8vw, 96px); font: 400 clamp(.9rem, 1.6vw, 1.15rem)/1.9 var(--mono); }
+  #boot { display: none; position: fixed; inset: 0; z-index: 40; background: var(--bg); padding: clamp(24px, 8vw, 96px); font: 400 clamp(.85rem, 1.5vw, 1.1rem)/1.9 var(--mono); }
   #boot .p { color: var(--amber); }
   #boot .caret { display: inline-block; width: .6em; height: 1.1em; vertical-align: -.2em; background: var(--text); }
-  .booting #boot { display: block; }
+  #recovery { color: var(--muted); } #recovery .done { color: var(--amber); font-size: 1.3em; margin-top: .6em; }
+  .booting #boot, .recovering #boot { display: block; }
+  .recovering #hello { display: none; }
   .booted #boot { display: block; pointer-events: none; animation: boot-out .35s var(--ease) forwards; }
   @keyframes boot-out { to { opacity: 0; visibility: hidden; } }
+  @media (prefers-reduced-motion: reduce) { .booted #boot { display: none; } }
 </style>

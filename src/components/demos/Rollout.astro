@@ -1,0 +1,12 @@
+---
+---
+<div class="demo" id="demo-flagforge" data-demo="rollout">
+  <div class="demo-copy">
+    <h3>Ship it to some of them.</h3>
+    <p>Each dot is a user. Drag the slider up and down: the same people always come back, because their place comes from a hash. Then choose by coin flip instead, and watch people lose a feature they already had.</p>
+    <label class="range"><span>Rollout <output data-pct>20%</output></span><input type="range" min="0" max="100" value="20" data-range /></label>
+    <label class="switch"><input type="checkbox" checked data-hash /><span>Decide by hash</span></label>
+    <p class="demo-note">Uses the same MurmurHash3 bucketing as FlagForge. With only 100 users, the count lands near the percentage, not exactly on it.</p>
+  </div>
+  <div class="stage rollout"><div class="users" aria-hidden="true"></div><p class="verdict" data-verdict role="status"></p></div>
+</div>
