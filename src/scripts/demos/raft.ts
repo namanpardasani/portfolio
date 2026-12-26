@@ -52,7 +52,7 @@ export default function mount(root: HTMLElement) {
   const xy = (i: number) => [(pos[i]![0] / 100) * w, (pos[i]![1] / 100) * h] as const;
   function lines() {
     ctx.clearRect(0, 0, w, h);
-    ctx.strokeStyle = 'rgb(111 211 238 / .14)';
+    ctx.strokeStyle = 'rgb(77 159 255 / .3)';
     ctx.beginPath();
     for (let i = 0; i < 5; i++) for (let j = 0; j < i; j++) if (raft.nodes[i]!.up && raft.nodes[j]!.up) { ctx.moveTo(...xy(i)); ctx.lineTo(...xy(j)); }
     ctx.stroke();
@@ -63,6 +63,7 @@ export default function mount(root: HTMLElement) {
       ctx.beginPath();
       ctx.arc(ax + (bx - ax) * t, ay + (by - ay) * t, vote || data ? 4.5 : 2.5, 0, 7);
       ctx.fill();
+      ctx.globalAlpha = 0.18; ctx.beginPath(); ctx.arc(ax + (bx - ax) * t, ay + (by - ay) * t, vote || data ? 13 : 7, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
     }
   }
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;

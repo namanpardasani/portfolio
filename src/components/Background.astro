@@ -1,43 +1,58 @@
 ---
 import { experience, education, skills, achievements } from '../data/site';
+import Roadmap from './Roadmap.astro';
 const groups = Object.entries(skills);
 ---
-<section id="experience" class="wrap" data-later>
-  <h2>Where I have been</h2>
-  <div class="rows">
+<section id="experience" class="wrap lit" data-later>
+  <h2><span data-select>Where I <span class="hot">have been</span></span></h2>
+  <Roadmap />
+  <div class="grid">
     {experience.map((e) => (
-      <article>
+      <article class="panel job" data-reveal>
         <p class="when">{e.period}</p>
-        <div><h3>{e.role}</h3><p class="org">{e.company}</p><ul>{e.points.map((x) => <li>{x}</li>)}</ul></div>
+        <h3>{e.role}</h3><p class="org">{e.company}</p>
+        <ul>{e.points.map((x) => <li>{x}</li>)}</ul>
       </article>
     ))}
-    <article>
+    <article class="panel" data-reveal="1">
       <p class="when">{education.period}</p>
-      <div><h3>{education.degree}</h3><p class="org">{education.school}. CGPA {education.cgpa}</p></div>
+      <h3>{education.degree}</h3><p class="org">{education.school}</p>
+      <p class="cgpa"><b>{education.cgpa}</b> CGPA</p>
     </article>
-    <article>
+    <article class="panel wins" data-reveal="2">
       <p class="when">Along the way</p>
-      <ul class="wins">{achievements.map((a) => <li>{a}</li>)}</ul>
+      <ul>{achievements.map((a) => <li>{a}</li>)}</ul>
     </article>
   </div>
 </section>
-<section id="skills" class="wrap" data-later>
-  <h2>What I work with</h2>
-  <div class="term">
-    <p><span class="u">naman@portfolio:~$</span> cat skills.json</p>
-    <pre tabindex="0" aria-label="Skills"><code>{'{\n'}{groups.map(([k, v], i) => <><span class="k">  "{k}"</span>: [<span class="v">{v.map((x) => `"${x}"`).join(', ')}</span>]{i < groups.length - 1 ? ',' : ''}{'\n'}</>)}{'}'}</code></pre>
+<section id="skills" class="wrap lit" data-later>
+  <h2><span data-select>What I <span class="hot">work with</span></span></h2>
+  <div class="panel term" data-reveal>
+    <p class="cmd"><span class="u">naman@portfolio:~$</span> cat skills.json</p>
+    <pre tabindex="0" aria-label="Skills"><code><span class="l">{'{'}</span>{groups.map(([k, v], i) => <span class="l">  <span class="k">"{k}"</span>: [{v.map((x, n) => <><span class="v">"{x}"</span>{n < v.length - 1 ? ', ' : ''}</>)}]{i < groups.length - 1 ? ',' : ''}</span>)}<span class="l">{'}'}</span></code></pre>
+    <p class="mode"><b>NORMAL</b><span>skills.json</span><span class="end">{groups.length + 2} lines</span></p>
   </div>
 </section>
 <style>
-  section { padding-top: clamp(100px, 13vw, 190px); }
-  h2 { margin-bottom: clamp(36px, 5vw, 64px); }
-  article { display: grid; grid-template-columns: 1fr 2.4fr; gap: 10px 40px; padding-block: 34px; border-top: 1px solid var(--line); }
-  .when { font: 400 .9375rem/1.7 var(--mono); color: var(--cyan); }
-  .org { margin-top: 8px; }
-  li { color: var(--muted); max-width: 68ch; margin-top: 12px; }
-  .wins { columns: 2; column-gap: 40px; } .wins li { margin: 0 0 12px; break-inside: avoid; color: var(--text); }
-  .term { background: var(--panel); border: 1px solid var(--line); padding: clamp(20px, 3vw, 44px); font: 400 clamp(.8125rem, 1.15vw, 1rem)/1.9 var(--mono); }
-  .u, .k { color: var(--amber); } .v { color: var(--text); }
-  pre { font: inherit; color: var(--muted); white-space: pre-wrap; margin-top: 8px; }
-  @media (max-width: 720px) { article { grid-template-columns: 1fr; } .wins { columns: 1; } }
+  section { padding-block: clamp(80px, 9vw, 150px); }
+  #skills { --lamp: radial-gradient(50% 60% at 12% 55%, rgb(170 74 22 / .3), transparent 100%); }
+  h2 { margin-bottom: clamp(44px, 5vw, 72px); } h2 > span { display: inline-block; }
+  .grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 24px; }
+  article { padding: clamp(24px, 2.8vw, 42px); }
+  .job { grid-row: span 2; } .wins { grid-column: 2; }
+  .job h3 { font-size: clamp(2.6rem, 4.6vw, 4.6rem); line-height: .88; }
+  .when { font: 400 .875rem var(--mono); color: var(--amber); margin-bottom: 16px; }
+  .org { margin-top: 8px; font-weight: 600; }
+  li { color: #b4b8c4; max-width: 62ch; margin-top: 14px; } .job li { font-size: 1.0625rem; }
+  .cgpa { margin-top: 18px; color: #b4b8c4; } .cgpa b { font: 800 4.4rem/.8 var(--cond); color: var(--orange); text-shadow: 0 0 40px rgb(255 120 40 / .45); margin-right: 8px; }
+  .wins li { margin-top: 9px; padding-left: 20px; position: relative; } .wins li::before { content: '*'; position: absolute; left: 0; top: .1em; font-family: var(--mono); color: var(--red); }
+
+  .term { font: 400 clamp(.8125rem, 1.12vw, 1rem)/2 var(--mono); }
+  .cmd { padding: 14px clamp(18px, 2.4vw, 32px); border-bottom: 1px solid var(--edge); } .u { color: var(--amber); }
+  pre { font: inherit; color: #7f8aa5; white-space: pre-wrap; padding: 22px clamp(18px, 2.4vw, 32px) 26px 0; counter-reset: l; }
+  .l { display: block; counter-increment: l; position: relative; padding-left: clamp(46px, 5vw, 72px); } .l::before { content: counter(l); position: absolute; left: 0; width: clamp(28px, 3vw, 44px); text-align: right; color: #7f8aa5; }
+  .l:hover { background: rgb(120 160 255 / .06); }
+  .k { color: var(--cyan); } .v { color: #ffd9a3; }
+  .mode { display: flex; gap: 18px; border-top: 1px solid var(--edge); font-size: .75rem; line-height: 1; color: var(--muted); } .mode > * { padding: 9px 0; } .mode b { background: var(--amber); color: #14100a; padding-inline: 13px; } .end { margin-left: auto; padding-right: 18px !important; }
+  @media (max-width: 900px) { .grid { grid-template-columns: minmax(0, 1fr); } .wins { grid-column: auto; } }
 </style>

@@ -59,7 +59,7 @@ function scrub() {
     const b = el.getBoundingClientRect();
     if (b.bottom < -vh || b.top > vh * 2) continue;
     const p = Math.min(1, Math.max(0, (vh * 0.92 - b.top) / (b.height * 0.75 + vh * 0.22)));
-    el.style.setProperty('--p', p.toFixed(4));
+    if (p > Number(el.style.getPropertyValue('--p') || 0) || !el.style.getPropertyValue('--p')) el.style.setProperty('--p', p.toFixed(4)); // a drawing never undraws
   }
 }
 const onScroll = () => { if (!queued) { queued = true; requestAnimationFrame(scrub); } };
@@ -126,3 +126,37 @@ document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((b) => b.add
   const note = b.parentElement!.querySelector('[role=status]')!;
   try { await navigator.clipboard.writeText(b.dataset.copy!); note.textContent = 'Copied.'; } catch { location.href = 'mailto:' + b.dataset.copy; }
 }));
+
+/* ---- Entrances: content below the first screen rises in, and headings get their blueprint box ---- */
+const arrow = '<svg viewBox="0 0 18 20"><path d="M1 1l5 17 3.4-6.6L16 9z" fill="#f3efe8" stroke="#08080a"/></svg>';
+const select = (el: HTMLElement) => {
+  const box = document.createElement('span');
+  box.className = 'sel';
+  box.setAttribute('aria-hidden', 'true');
+  box.innerHTML = `<i class="sel-box"></i><i class="sel-tag"></i><i class="sel-arrow">${arrow}</i>`;
+  (box.children[1] as HTMLElement).textContent = `${el.offsetWidth} × ${el.offsetHeight}`;
+  el.append(box);
+};
+const enter = new IntersectionObserver((es) => es.forEach((e) => {
+  if (!e.isIntersecting) return;
+  enter.unobserve(e.target);
+  const el = e.target as HTMLElement;
+  if (el.matches('[data-select]')) select(el);
+  if (el.classList.contains('wait')) { el.classList.add('come'); el.classList.remove('wait'); setTimeout(() => el.classList.remove('come'), 1400); }
+}), { rootMargin: '0px 0px -12% 0px' });
+document.querySelectorAll<HTMLElement>('[data-select], [data-reveal]').forEach((el) => {
+  if (!calm && !death && el.matches('[data-reveal]') && !el.closest('header')) { el.classList.add('wait'); el.style.setProperty('--late', `${Number(el.dataset.reveal || 0) * 0.09}s`); }
+  enter.observe(el);
+});
+
+/* ---- Mouse only: light follows the cursor on panels, buttons lean towards it ---- */
+if (!calm && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  let pull: HTMLElement | null = null;
+  addEventListener('pointermove', (e) => {
+    const at = e.target as Element, panel = at.closest?.<HTMLElement>('.panel, .demo'), btn = at.closest?.<HTMLElement>('.btn') ?? null;
+    if (panel) { const b = panel.getBoundingClientRect(); panel.style.setProperty('--mx', `${e.clientX - b.left}px`); panel.style.setProperty('--my', `${e.clientY - b.top}px`); }
+    if (pull && pull !== btn) pull.style.translate = '';
+    if (btn) { const b = btn.getBoundingClientRect(); btn.style.translate = `${(e.clientX - b.left - b.width / 2) * 0.12}px ${(e.clientY - b.top - b.height / 2) * 0.22}px`; }
+    pull = btn;
+  }, { passive: true });
+}

@@ -39,7 +39,7 @@ const updated = new Date();
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={`${name}. ${profile.tagline}`} />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#0a0a0b" />
+    <meta name="theme-color" content="#08080a" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href="/icon-180.png" />
@@ -88,20 +88,20 @@ const updated = new Date();
   nav { display: flex; align-items: center; gap: clamp(16px, 2.6vw, 40px); font-size: .9375rem; }
   nav a { padding: 12px 0; color: var(--muted); transition: color .2s; }
   nav a:hover, nav .resume { color: var(--text); }
-  nav button { font: 600 .9375rem var(--mono); width: 44px; height: 40px; border: 1px solid #3a3e44; border-radius: 4px; background: var(--bg); }
+  nav button { font: 600 .9375rem var(--mono); width: 44px; height: 40px; border: 1px solid rgb(96 140 230 / .32); border-radius: 4px; background: var(--bg); }
   nav button:hover { border-color: var(--amber); color: var(--amber); }
   @media (max-width: 720px) { nav .ext { display: none; } .at { display: none; } }
 
   .bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 40px; padding-block: 34px 100px; border-top: 1px solid var(--line); color: var(--muted); font-size: .875rem; }
 
-  #recorder { position: fixed; z-index: 20; right: 20px; bottom: 18px; display: flex; align-items: center; gap: 14px; padding: 5px 5px 5px 16px; background: #131417; border: 1px solid #34383e; border-radius: 5px; font: 400 .8125rem var(--mono); color: var(--muted); translate: 0 90px; visibility: hidden; transition: translate .35s var(--ease), visibility 0s .35s; }
+  #recorder { position: fixed; z-index: 20; right: 20px; bottom: 18px; display: flex; align-items: center; gap: 14px; padding: 5px 5px 5px 16px; background: #0d111e; border: 1px solid rgb(96 140 230 / .3); border-radius: 5px; font: 400 .8125rem var(--mono); color: var(--muted); translate: 0 90px; visibility: hidden; transition: translate .35s var(--ease), visibility 0s .35s; }
   #recorder[data-on] { translate: none; visibility: visible; transition: translate .35s var(--ease); }
   #recorder output { white-space: pre; min-width: 21ch; }
-  #recorder button { min-height: 38px; padding: 0 14px; border-radius: 3px; background: var(--red); color: #170403; font: 600 .875rem var(--body); }
+  #recorder button { min-height: 38px; padding: 0 14px; border-radius: 3px; background: var(--red); color: #170403; font: 600 .875rem var(--body); box-shadow: 0 0 26px rgb(255 70 50 / .4); }
   #recorder button:hover { background: #ff7a70; }
   @media (max-width: 560px) { #recorder { right: 12px; bottom: 12px; padding-left: 12px; } #recorder output { min-width: 0; max-width: 9ch; overflow: hidden; } }
 
-  dialog { width: min(820px, calc(100vw - 24px)); height: min(560px, calc(100dvh - 24px)); margin: auto; padding: 0; background: #0d0e10; color: var(--text); border: 1px solid #3a3e44; border-radius: 6px; font: 400 .875rem/1.7 var(--mono); box-shadow: 0 40px 120px #000; }
+  dialog { width: min(820px, calc(100vw - 24px)); height: min(560px, calc(100dvh - 24px)); margin: auto; padding: 0; background: #090c16; color: var(--text); border: 1px solid rgb(96 140 230 / .32); border-radius: 6px; font: 400 .875rem/1.7 var(--mono); box-shadow: 0 40px 120px #000; }
   dialog[open] { display: flex; flex-direction: column; }
   dialog::backdrop { background: rgb(5 5 6 / .78); }
   .bar { display: flex; justify-content: space-between; align-items: center; padding: 4px 6px 4px 18px; border-bottom: 1px solid var(--line); color: var(--muted); }
