@@ -21,7 +21,8 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const float = document.querySelector<HTMLElement>('.float')!;
 let floatTop = 0;
 let W = 0, H = 0, d = 1, small = false;
-let C = C0, R = R0, fw = 0, fh = 0, ox = 0, oy = 0, cw = 0, ch = 0, font = '', mono = '';
+const C = C0, R = R0;
+let fw = 0, fh = 0, ox = 0, oy = 0, cw = 0, ch = 0, font = '', mono = '';
 let ax = 0, len = 0, ex = 0, ey = 0, er = 0;
 const th = 0.12; // the angle the lamp hangs at
 let power = 0, shown = 0;
@@ -29,25 +30,24 @@ let mx = -1e4, my = -1e4, gx = 0, gy = 0, moved = 0;
 let raf = 0, last = 0, visible = true;
 
 const char = (i: number) => stream[(i + Math.floor(i / C) * 47) % stream.length]!;
-const level = (r: number, c: number) => (C === C0 ? L0[r * C0 + c]! : Math.max(L0[r * 2 * C0 + c * 2]!, L0[Math.min(R0 - 1, r * 2 + 1) * C0 + c * 2]!)) / 31;
+const level = (r: number, c: number) => L0[r * C + c]! / 31;
 
 function size() {
   small = hero.clientWidth <= 820;
-  d = Math.min(devicePixelRatio || 1, small ? 1.75 : 2);
+  d = Math.min(devicePixelRatio || 1, small ? 2.5 : 2);
   W = canvas.width = Math.round(canvas.clientWidth * d);
   H = canvas.height = Math.round(canvas.clientHeight * d);
   const B = small ? H : H - 78 * d; // the face stands on the status strip
-  const half = small && hero.clientWidth < 560 ? 2 : 1; // fewer, larger characters on phones
-  C = Math.floor(C0 / half); R = Math.floor(R0 / half);
-  fw = small ? Math.min(W * 1.06, H * 0.6) : Math.min(W * 0.7, B * 1.42);
+  // On phones the whole head fits under the lamp, centred.
+  fw = small ? Math.min(W * 1.2, ((H - 26 * d) / 0.95) * (690 / 512)) : Math.min(W * 0.7, B * 1.42);
   cw = fw / C; ch = cw / 0.6; fh = ch * R;
-  ox = small ? (W - fw) / 2 - W * 0.05 : Math.min(W - fw * 0.93, W * 0.5 + 800 * d - fw * 0.9);
-  oy = small ? 82 * d : B - fh + B * 0.01;
+  ox = small ? W / 2 - fw * 0.447 : Math.min(W - fw * 0.93, W * 0.5 + 800 * d - fw * 0.9);
+  oy = small ? H - fh : B - fh + B * 0.01;
   font = `600 ${ch * 1.02}px "JetBrains Mono", monospace`;
-  mono = `400 ${(small ? 9 : 11) * d}px "JetBrains Mono", monospace`;
-  ax = small ? W * 0.425 : ox + fw * 0.4; len = small ? 60 * d : B * 0.105;
-  er = small ? 27 * d : Math.min(W * 0.05, H * 0.085);
-  ex = small ? W - 46 * d : ox + fw * 0.755; ey = small ? 128 * d : H * 0.27;
+  mono = `400 ${11 * d}px "JetBrains Mono", monospace`;
+  ax = small ? W * 0.47 : ox + fw * 0.4; len = small ? 10 * d : B * 0.105;
+  er = Math.min(W * 0.05, H * 0.085);
+  ex = ox + fw * 0.755; ey = H * 0.27;
   floatTop = float.offsetTop * d;
   still.width = W; still.height = H;
   face.width = tint.width = Math.ceil(fw); face.height = tint.height = Math.ceil(fh);
@@ -83,7 +83,7 @@ function print(perFrame: number, done = () => {}) {
     const to = Math.min(R, shown + perFrame);
     rows(shown, to);
     shown = to;
-    if (power < 1 || shown === R) { paint(); draw(0); }
+    if (!small || shown === R) { paint(); draw(0); }
     if (shown < R) requestAnimationFrame(step); else done();
   };
   step();
@@ -195,10 +195,11 @@ function paint() {
     c.fillStyle = rgb([255, 180, 84], 0.07 * lit);
     c.fillText('1', ox + 9.5 * cw, oy + 18.5 * ch); c.fillText('9', ox + 10.5 * cw, oy + 18.5 * ch);
   }
-  if (shown > R * 0.5) visor(c);
+  // The visor is drawn in together with the face, row by row.
+  c.save(); c.beginPath(); c.rect(0, 0, W, shown < R ? oy + shown * ch : H); c.clip(); visor(c); c.restore();
 
   // The lamp.
-  const s = small ? 30 * d : Math.min(W * 0.05, H * 0.075);
+  const s = small ? 26 * d : Math.min(W * 0.05, H * 0.075);
   c.strokeStyle = '#5a5148'; c.lineWidth = 2 * d; c.beginPath(); c.moveTo(ax, 0); c.lineTo(bx, by); c.stroke();
   c.save(); c.translate(bx, by); c.rotate(-th);
   if (lit > 0.02) {
@@ -232,6 +233,7 @@ function draw(t: number) {
       x.fillText(stream[(i * 31 + s * 17) % stream.length]!, X, Y);
     }
   }
+  if (small) return; // the floating eye and its lines are for wide screens
   const [ix, iy] = drawEye(power);
   track(ix, iy);
 }
@@ -255,7 +257,7 @@ function start() {
   gx = -0.3; gy = 0.2;
   const all = () => { power = 1; print(R, () => { paint(); draw(0); }); };
   if (calm.matches) all();
-  else print(small ? 2 : 3, () => { last = performance.now(); wake(); });
+  else print(small ? 14 : 3, () => { last = performance.now(); wake(); });
   let w = canvas.clientWidth, h = canvas.clientHeight;
   new ResizeObserver(() => { if (canvas.clientWidth !== w || Math.abs(canvas.clientHeight - h) > 120) { w = canvas.clientWidth; h = canvas.clientHeight; size(); all(); } }).observe(canvas);
   new IntersectionObserver(([e]) => { visible = e!.isIntersecting; wake(); }).observe(canvas);

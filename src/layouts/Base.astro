@@ -3,7 +3,7 @@ import '../styles/global.css';
 import { site, nav, profile, links, education } from '../data/site';
 interface Props { home?: boolean; title?: string; description?: string; index?: boolean }
 const { title = site.title, description = site.description, home = false, index = true } = Astro.props;
-const canonical = new URL(Astro.url.pathname.replace(/\.html$/, '').replace(/(.)\/$/, '$1'), site.url).href;
+const canonical = new URL(Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '/').replace(/(.)\/$/, '$1'), site.url).href;
 const og = new URL('/og.png', site.url).href;
 const name = `${profile.firstName} ${profile.lastName}`;
 const schema = {

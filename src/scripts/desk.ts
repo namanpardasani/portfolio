@@ -1,5 +1,6 @@
 /** Lets the things on the desk be dragged. A press that does not move still works as a normal link. */
 export function mountDesk(desk: HTMLElement) {
+  if (matchMedia('(max-width: 600px)').matches) return; // a plain grid of links on phones
   for (const el of desk.children as Iterable<Element> & HTMLCollectionOf<HTMLElement>) {
     const it = el as HTMLElement;
     it.draggable = false;
