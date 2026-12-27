@@ -190,6 +190,11 @@ function paint() {
   for (const [p, k, a] of LIGHT) g.addColorStop(p, rgb(mix(k, COLD, lit), a * lit + 0.42 * (1 - lit)));
   tx.fillStyle = g; tx.fillRect(0, 0, fw, fh);
   c.drawImage(tint, ox, oy);
+  if (!small && shown > 18) {
+    c.font = font; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillStyle = rgb([255, 180, 84], 0.2 * lit);
+    c.fillText('1', ox + 9.5 * cw, oy + 18.5 * ch); c.fillText('9', ox + 10.5 * cw, oy + 18.5 * ch);
+  }
   if (shown > R * 0.5) visor(c);
 
   // The lamp.
