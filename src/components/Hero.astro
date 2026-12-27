@@ -73,8 +73,8 @@ const label = portrait.kind === 'photo'
     .role { font-size: .9375rem; line-height: 1.5; }
     .tagline { margin-top: .6em; } .actions { gap: 8px; margin-top: 14px; } .actions .btn { padding: 0 11px; min-height: 46px; font-size: .875rem; }
     .strip { height: auto; }
-    .strip .wrap { grid-template-columns: 1fr; gap: 2px 20px; padding-block: 10px; }
-    .strip .find { grid-column: 1 / -1; gap: 4px 20px; justify-content: space-between; }
+    .strip .wrap { grid-template-columns: minmax(0, 1fr); gap: 2px 20px; padding-block: 10px; }
+    .strip .find { grid-column: 1 / -1; flex-wrap: wrap; gap: 0 14px; justify-content: space-between; }
   }
   @media (max-width: 375px) { .actions { gap: 6px; } .actions .btn { padding: 0 8px; font-size: .8125rem; } }
   /* Short phones: everything still fits on the first screen. */

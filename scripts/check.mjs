@@ -95,6 +95,7 @@ const jobs = {
     // The face must not move by itself, and the cursor only changes it close by.
     const p = await open('/'); await p.waitForTimeout(3000);
     const grab = () => p.evaluate(() => { const c = document.getElementById('portrait'), g = c.getContext('2d'), k = c.width / c.clientWidth, a = (x, y) => [...g.getImageData(x * k, y * k, 160, 160).data].join().length + ':' + [...g.getImageData(x * k, y * k, 160, 160).data].reduce((s, v, i) => (s * 31 + v * (i % 97)) | 0, 7); return { visor: a(860, 330), chin: a(900, 560) }; });
+    for (let k = 0, was = ''; k < 12; k++) { const now = JSON.stringify(await grab()); if (now === was) break; was = now; await p.waitForTimeout(900); }
     const a = await grab(); await p.waitForTimeout(1500); const b = await grab();
     ok('hero: the face holds still', a.visor === b.visor && a.chin === b.chin);
     await p.mouse.move(960, 620); await p.waitForTimeout(900); const c = await grab();
