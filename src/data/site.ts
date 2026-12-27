@@ -53,8 +53,8 @@ export interface Project {
   metrics: Metric[];
   tech: string[];
   links: { github: string; demo?: string; demoNote?: string };
-  /** Describes the project's picture: src/assets/shots/<slug>.webp */
-  shot: { alt: string };
+  /** Optional. Describes the project's picture, which goes in src/assets/shots/<slug>.webp */
+  shot?: { alt: string };
   diagram: Diagram;
   study: Study;
 }

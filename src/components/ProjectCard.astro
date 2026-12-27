@@ -12,7 +12,7 @@ const page = `/projects/${p.slug}`;
     <p class="plain">{p.plain}</p>
     <ul class="chips" aria-label="Built with">{p.tech.map((t) => <li>{t}</li>)}</ul>
   </div>
-  <a class="shot" href={p.links.demo ?? page} target={p.links.demo && '_blank'} rel={p.links.demo && 'noopener'} tabindex="-1" aria-hidden="true"><Shot project={p} sizes="(max-width: 900px) 88vw, 44vw" /></a>
+  {p.shot && <a class="shot" href={p.links.demo ?? page} target={p.links.demo && '_blank'} rel={p.links.demo && 'noopener'} tabindex="-1" aria-hidden="true"><Shot project={p} sizes="(max-width: 900px) 88vw, 44vw" /></a>}
   <dl>{p.highlights.map((m) => <div><dt>{m.label}</dt><dd data-count>{m.value}</dd></div>)}</dl>
   <footer>
     {p.links.demo && <a class="btn btn-primary" href={p.links.demo} target="_blank" rel="noopener" aria-label={`${p.name} live demo`}>Live demo</a>}
@@ -29,7 +29,7 @@ const page = `/projects/${p.slug}`;
   .n b { font: 800 clamp(2.4rem, 3.2vw, 3.2rem)/.8 var(--display); color: var(--red); }
   h3 { font-size: clamp(4.6rem, 8.6vw, 8.8rem); line-height: .8; letter-spacing: -.02em; margin: 14px 0 20px; } h3 a { display: inline-block; padding-bottom: .06em; text-decoration: none; color: #fff6e6; transition: color .2s; } h3 a:hover { color: var(--amber); }
   .plain { font-size: clamp(1.125rem, 1.6vw, 1.5rem); line-height: 1.4; max-width: 34em; text-wrap: balance; }
-  .chips { margin-top: 24px; }
+  .chips { margin-top: 24px; } .main:has(+ dl) { grid-column: 1 / -1; }
   .shot { display: block; aspect-ratio: 16 / 10; border-radius: 8px; overflow: clip; border: 1px solid var(--edge); } .shot :global(img) { height: 100%; object-fit: cover; object-position: 50% 0; transition: scale .6s var(--ease); }
   @media (hover: hover) { .shot:hover :global(img) { scale: 1.03; } }
   dl { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px clamp(24px, 3vw, 48px); padding-block: 24px 4px; border-top: 1px solid var(--edge); }

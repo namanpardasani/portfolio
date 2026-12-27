@@ -5,9 +5,9 @@ import type { Project } from '../data/site';
 interface Props { project: Project; sizes: string; eager?: boolean }
 const { project: p, sizes, eager = false } = Astro.props;
 const all = import.meta.glob<{ default: ImageMetadata }>('../assets/shots/*.webp', { eager: true });
-const src = all[`../assets/shots/${p.slug}.webp`]!.default;
+const src = all[`../assets/shots/${p.slug}.webp`]?.default;
 ---
-<Image src={src} alt={p.shot.alt} widths={[640, 960, 1440, src.width]} sizes={sizes} quality={82} loading={eager ? 'eager' : 'lazy'} />
+{src && <Image src={src} alt={p.shot?.alt ?? p.name} widths={[640, 960, 1440, src.width]} sizes={sizes} quality={82} loading={eager ? 'eager' : 'lazy'} />}
 <style>
   img { display: block; width: 100%; height: auto; }
 </style>
