@@ -63,6 +63,17 @@ addEventListener('keydown', (e) => {
 });
 document.querySelectorAll('[data-terminal]').forEach((b) => b.addEventListener('click', openTerminal));
 
+/* ---- On phones, email links open the mail app instead of Gmail's website ---- */
+if (matchMedia('(hover: none) and (pointer: coarse)').matches) {
+  document.addEventListener('click', (e) => {
+    const a = (e.target as Element).closest?.<HTMLAnchorElement>('a[href^="https://mail.google.com/"]');
+    if (!a) return;
+    const q = new URL(a.href).searchParams, subject = q.get('su');
+    a.removeAttribute('target');
+    a.href = `mailto:${q.get('to')}${subject ? `?subject=${encodeURIComponent(subject)}` : ''}`;
+  }, true);
+}
+
 /* ---- Copy email ---- */
 const said = document.getElementById('said')!;
 document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((b) => {

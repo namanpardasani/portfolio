@@ -56,6 +56,15 @@ const jobs = {
     }
     await p.waitForTimeout(2400); ok('copy buttons go back to normal', (await copies.allTextContents()).every((t) => t === 'Copy email'));
   },
+  async phoneEmail() {
+    const p = await open('/', M, { hasTouch: true, isMobile: true });
+    await p.evaluate(() => { window.went = []; addEventListener('click', (e) => { const a = e.target.closest('a'); if (a) { window.went.push(a.href + '|' + a.target); e.preventDefault(); } }); });
+    const links = await p.locator('main a[href*="mail.google"]').elementHandles();
+    for (const l of links) await l.tap();
+    const went = await p.evaluate(() => window.went);
+    ok('phone email: every link opens the mail app', links.length > 0 && went.length === links.length && went.every((w) => w === 'mailto:pardasaninaman@gmail.com|'), went.join(' '));
+    ok('phone email: no errors', !p.errors.length, p.errors.join('; '));
+  },
   async links() {
     // Every link and button on the home page: click it and see where it goes. Other sites are stubbed.
     const p = await open('/', D); const ctx = p.context();

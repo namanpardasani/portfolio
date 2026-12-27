@@ -80,7 +80,7 @@ export const profile = {
   resume: '/resume.pdf',
 };
 
-/** Every email link opens Gmail in a new tab, because mailto: does nothing on a laptop without a mail app. */
+/** Email links open Gmail in a new tab, because mailto: does nothing on a laptop without a mail app. On phones main.ts opens the mail app instead. */
 export const gmail = `https://mail.google.com/mail/?view=cm&fs=1&to=${profile.email}`;
 
 export const links = {
