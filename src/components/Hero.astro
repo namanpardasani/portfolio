@@ -52,7 +52,7 @@ const label = portrait.kind === 'photo'
   .role { color: var(--muted); max-width: 52ch; margin-top: 8px; }
   .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
 
-  .float { position: absolute; right: max(var(--gutter), calc(50% - 720px)); top: 46%; width: 232px; padding: 13px 15px; font: 400 .75rem/1.75 var(--mono); color: #cfcac1; white-space: nowrap;
+  .float { position: absolute; right: max(calc(var(--gutter) * .35), calc(50% - 772px)); top: 46%; width: 232px; padding: 13px 15px; font: 400 .75rem/1.75 var(--mono); color: #cfcac1; white-space: nowrap;
     background: rgb(9 13 26 / .72); border: 1px solid rgb(111 211 238 / .3); border-radius: 6px; box-shadow: 0 0 40px rgb(30 90 200 / .18); pointer-events: none; }
   .float b { color: var(--red); font-weight: 400; } .float p span { color: #8d97ab; } .cmd { color: var(--amber); }
   @media (max-width: 1240px) { .float { top: 58%; } } @media (max-width: 1000px) { .float { display: none; } }
