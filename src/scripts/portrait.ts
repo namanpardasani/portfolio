@@ -160,14 +160,11 @@ function visor(c: CanvasRenderingContext2D) {
   c.restore();
 }
 
-/** Thin lines from the eye to what it is tracking, with corner handles, as in a camera overlay. */
+/** Thin lines from the eye to the visor and the panel. */
 function track(ix: number, iy: number) {
   const bx = ox + eye[0]! * fw, by = oy + eye[1]! * fh, bw = fw * 0.066, bh = fh * 0.05;
   x.lineWidth = d; x.strokeStyle = 'rgb(111 211 238 / .75)'; x.font = mono; x.textBaseline = 'alphabetic'; x.textAlign = 'left';
   if (shown > R * eye[1]!) {
-    x.strokeRect(bx - bw, by - bh, bw * 2, bh * 2);
-    x.fillStyle = '#6fd3ee';
-    for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const) x.fillRect(bx + sx * bw - 2 * d, by + sy * bh - 2 * d, 4 * d, 4 * d);
     x.strokeStyle = 'rgb(111 211 238 / .4)';
     x.beginPath(); x.moveTo(bx + bw, by - bh); x.lineTo(ix - er * 0.3, iy + er * 0.3); x.stroke();
   }
@@ -225,8 +222,7 @@ function draw(t: number) {
     const s = Math.floor(t / 90);
     for (let y = Math.max(0, Math.floor((my - r - oy) / ch)); y < Math.min(shown, (my + r - oy) / ch); y++) for (let c = Math.max(0, Math.floor((mx - r - ox) / cw)); c < Math.min(C, (mx + r - ox) / cw); c++) {
       const i = y * C + c, X = ox + (c + 0.5) * cw, Y = oy + (y + 0.5) * ch, near = 1 - Math.hypot(X - mx, Y - my) / r;
-      if (near <= 0 || (i * 7919 + s * 104729) % 100 > near * 70 || level(y, c) < 0.03) continue;
-      x.fillStyle = '#0a0a0b'; x.fillRect(X - cw / 2, Y - ch / 2, cw, ch);
+      if (near <= 0 || (i * 7919 + s * 104729) % 100 > near * 38 || level(y, c) < 0.03) continue;
       x.fillStyle = rgb([255, 226, 176], 0.3 + near * 0.6);
       x.fillText(stream[(i * 31 + s * 17) % stream.length]!, X, Y);
     }

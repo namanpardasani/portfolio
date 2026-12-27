@@ -1,5 +1,4 @@
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const root = document.documentElement;
 const mouse = !calm && matchMedia('(hover: hover) and (pointer: fine)').matches;
 
 /* ---- Architecture drawings appear box by box as you scroll ---- */
@@ -137,32 +136,16 @@ if (!calm) {
   });
 }
 
-/* ---- Mouse only: light follows the cursor on panels, buttons lean towards it, and the cursor is a lamp dot ---- */
+/* ---- Mouse only: light follows the cursor on panels, buttons lean towards it ---- */
 if (mouse) {
-  const dot = document.createElement('i'), ring = document.createElement('i');
-  dot.className = 'cur dot'; ring.className = 'cur ring';
-  dot.ariaHidden = ring.ariaHidden = 'true';
-  let pull: HTMLElement | null = null, raf = 0, x = 0, y = 0, rx = 0, ry = 0, s = 1, ts = 1;
-  const step = () => {
-    rx += (x - rx) * 0.22; ry += (y - ry) * 0.22; s += (ts - s) * 0.2;
-    ring.style.transform = `translate3d(${rx.toFixed(1)}px, ${ry.toFixed(1)}px, 0) scale(${s.toFixed(3)})`;
-    raf = Math.abs(x - rx) + Math.abs(y - ry) + Math.abs(ts - s) * 20 > 0.2 ? requestAnimationFrame(step) : 0;
-  };
+  let pull: HTMLElement | null = null;
   addEventListener('pointermove', (e) => {
-    if (e.pointerType !== 'mouse') return;
     const at = e.target as Element, panel = at.closest?.<HTMLElement>('.panel, .demo'), btn = at.closest?.<HTMLElement>('.btn') ?? null;
-    if (!dot.isConnected) { document.body.append(dot, ring); root.classList.add('cursor'); rx = e.clientX; ry = e.clientY; }
-    x = e.clientX; y = e.clientY;
-    dot.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-    ts = at.closest?.('a, button, input, label') ? 1.7 : 1;
-    root.classList.toggle('typing', !!at.closest?.('dialog, input[type=range]')); // the normal cursor is clearer here
-    if (!raf) raf = requestAnimationFrame(step);
-    if (panel) { const b = panel.getBoundingClientRect(); panel.style.setProperty('--mx', `${x - b.left}px`); panel.style.setProperty('--my', `${y - b.top}px`); }
+    if (panel) { const b = panel.getBoundingClientRect(); panel.style.setProperty('--mx', `${e.clientX - b.left}px`); panel.style.setProperty('--my', `${e.clientY - b.top}px`); }
     if (pull && pull !== btn) pull.style.translate = '';
-    if (btn) { const b = btn.getBoundingClientRect(); btn.style.translate = `${(x - b.left - b.width / 2) * 0.12}px ${(y - b.top - b.height / 2) * 0.22}px`; }
+    if (btn) { const b = btn.getBoundingClientRect(); btn.style.translate = `${(e.clientX - b.left - b.width / 2) * 0.12}px ${(e.clientY - b.top - b.height / 2) * 0.22}px`; }
     pull = btn;
   }, { passive: true });
-  root.addEventListener('pointerleave', () => { root.classList.remove('cursor'); dot.remove(); ring.remove(); });
 }
 
 /* ---- Tour: the site plays itself ---- */

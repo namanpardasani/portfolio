@@ -102,13 +102,6 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 @media (hover: hover) { .card .line:hover::after, .bottom .line:hover::after { animation: line .6s var(--ease); } }
 @keyframes line { from { transform: scaleX(0); } }
 
-/* Desktop cursor: a lit dot with a slower ring (main.ts). */
-.cursor:not(.typing), .cursor:not(.typing) * { cursor: none !important; }
-.cur { position: fixed; z-index: 60; left: 0; top: 0; pointer-events: none; border-radius: 50%; will-change: transform; }
-.dot.cur { width: 8px; height: 8px; margin: -4px; background: var(--amber); }
-.ring { width: 32px; height: 32px; margin: -16px; border: 1.5px solid rgb(255 190 110 / .65); }
-.typing .cur { opacity: 0; }
-
 .said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 /* From a project card to its page. */

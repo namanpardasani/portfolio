@@ -2,8 +2,6 @@
 import { profile, links, gmail, projects } from '../data/site';
 import portrait from '../data/portrait.json';
 const log = [...projects].sort((a, b) => Date.parse(`1 ${b.date}`) - Date.parse(`1 ${a.date}`));
-// A still, decorative waveform.
-const wave = Array.from({ length: 56 }, (_, i) => 3 + 17 * Math.abs(Math.sin(i * 0.42) * Math.sin(i * 0.13 + 0.7)));
 const label = portrait.kind === 'photo'
   ? `Portrait of ${profile.firstName} ${profile.lastName} made of source code, lit by a hanging lamp and wearing a visor of live code`
   : 'The initials NP made of source code, lit by a hanging lamp';
@@ -31,8 +29,6 @@ const label = portrait.kind === 'photo'
   <div class="strip">
     <div class="wrap">
       <p><b class="open"><i class="live" aria-hidden="true"></i>{profile.availability}</b><span>{profile.location}</span></p>
-      <p><b><time id="clock" data-tz={profile.timeZone}>--:--:--</time> {profile.timeZoneLabel}</b><span>local time</span></p>
-      <svg class="wave" viewBox="0 0 224 44" aria-hidden="true">{wave.map((h, i) => <rect x={i * 4} y={(22 - h).toFixed(1)} width="2" height={(h * 2).toFixed(1)} rx="1" />)}</svg>
       <p class="find"><a href={gmail} target="_blank" rel="noopener">Email</a><button type="button" data-copy={profile.email}>Copy email</button><a href={links.linkedin} target="_blank" rel="noopener">LinkedIn</a><a href={links.leetcode} target="_blank" rel="noopener">LeetCode</a></p>
     </div>
   </div>
@@ -40,13 +36,6 @@ const label = portrait.kind === 'photo'
 
 <script>
   import '../scripts/portrait';
-  const clock = document.getElementById('clock')!;
-  setTimeout(() => {
-    const fmt = new Intl.DateTimeFormat('en-GB', { timeZone: clock.dataset.tz, timeStyle: 'medium' });
-    const tick = () => { if (!document.hidden) clock.textContent = fmt.format(new Date()); };
-    tick();
-    setInterval(tick, 1000);
-  }, 150);
 </script>
 
 <style>
@@ -70,11 +59,9 @@ const label = portrait.kind === 'photo'
   @media (max-height: 830px) and (min-width: 821px) { .copy { padding-top: 78px; } .ghost { font-size: min(9.5vw, 14.5svh); } h1 { font-size: min(13vw, 21svh); } .tagline { margin-top: .6em; } .actions { margin-top: 14px; } }
 
   .strip { height: 78px; background: rgb(9 11 18 / .82); border-block: 1px solid rgb(96 140 230 / .22); font: 400 .8125rem/1.5 var(--mono); color: #9aa1b0; }
-  .strip .wrap { height: 100%; display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; align-items: center; gap: 28px; }
+  .strip .wrap { height: 100%; display: grid; grid-template-columns: repeat(2, auto); justify-content: space-between; align-items: center; gap: 28px; }
   .strip p { display: grid; } .strip b { color: var(--text); font-weight: 600; }
   .strip .find { display: flex; gap: 22px; color: var(--text); } .find :is(a, button) { padding: 12px 0; text-underline-offset: 5px; text-decoration: underline; text-decoration-color: var(--amber); } .find :is(a, button):hover { color: var(--amber); }
-  .wave { width: 224px; height: 40px; fill: var(--amber); opacity: .75; }
-  @media (max-width: 1380px) { .wave { display: none; } .strip .wrap { grid-template-columns: 1fr auto auto; } }
   .live { display: inline-block; width: 8px; height: 8px; margin-right: 10px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 0 4px rgb(255 180 84 / .2); }
 
   @media (max-width: 820px) {
@@ -86,13 +73,13 @@ const label = portrait.kind === 'photo'
     .role { font-size: .9375rem; line-height: 1.5; }
     .tagline { margin-top: .6em; } .actions { gap: 8px; margin-top: 14px; } .actions .btn { padding: 0 11px; min-height: 46px; font-size: .875rem; }
     .strip { height: auto; }
-    .strip .wrap { grid-template-columns: 1fr auto; gap: 2px 20px; padding-block: 10px; }
+    .strip .wrap { grid-template-columns: 1fr; gap: 2px 20px; padding-block: 10px; }
     .strip .find { grid-column: 1 / -1; gap: 4px 20px; justify-content: space-between; }
   }
   @media (max-width: 375px) { .actions { gap: 6px; } .actions .btn { padding: 0 8px; font-size: .8125rem; } }
   /* Short phones: everything still fits on the first screen. */
   @media (max-width: 560px) and (max-height: 780px) {
     .copy { padding-top: 22svh; padding-bottom: 10px; } .role { font-size: .875rem; line-height: 1.45; margin-top: 6px; } .tagline { font-size: 1.6rem; margin-top: .45em; }
-    .actions { margin-top: 10px; } .actions .btn { min-height: 44px; } .strip .wrap { padding-block: 6px 2px; } .strip p:first-child span, .strip p:nth-child(2) { display: none; } .strip .find :is(a, button) { padding: 9px 0; }
+    .actions { margin-top: 10px; } .actions .btn { min-height: 44px; } .strip .wrap { padding-block: 6px 2px; } .strip p:first-child span { display: none; } .strip .find :is(a, button) { padding: 9px 0; }
   }
 </style>

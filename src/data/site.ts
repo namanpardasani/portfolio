@@ -76,7 +76,6 @@ export const profile = {
   availability: 'Open to software engineering internships & opportunities',
   location: 'Jaipur, India',
   timeZone: 'Asia/Kolkata',
-  timeZoneLabel: 'IST',
   email: 'pardasaninaman@gmail.com',
   resume: '/resume.pdf',
 };
