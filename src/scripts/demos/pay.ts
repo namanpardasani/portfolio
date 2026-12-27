@@ -1,10 +1,8 @@
-import { wal } from '../wal';
 interface S { order: number; taps: number; charges: number; idem: boolean }
 
 export default function mount(root: HTMLElement) {
   const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
-  // Restored from the page's own log, so the ledger survives a crash or a closed tab.
-  const s: S = { order: 1, taps: 0, charges: 0, idem: true, ...wal.get<S>('pay') };
+  const s: S = { order: 1, taps: 0, charges: 0, idem: true };
   const box = $('.requests'), idem = $<HTMLInputElement>('[data-idem]'), verdict = $('[data-verdict]');
   idem.checked = s.idem;
   const money = (n: number) => '₹' + (n * 500).toLocaleString('en-IN');
@@ -24,7 +22,7 @@ export default function mount(root: HTMLElement) {
     box.prepend(el);
     while (box.children.length > 9) box.lastChild!.remove();
   }
-  const save = () => { wal.set('pay', { ...s }); paint(); };
+  const save = () => paint();
   $('[data-pay]').onclick = () => {
     s.taps++;
     const fresh = !s.idem || s.charges === 0;

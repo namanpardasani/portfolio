@@ -1,82 +1,25 @@
-import { wal, type Rec } from './wal';
-
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const root = document.documentElement;
+const mouse = !calm && matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-/* ---- Recovery: this page was killed a moment ago ---- */
-interface Death { at: number; y: number }
-const death = (() => { try { return JSON.parse(sessionStorage.getItem('killed') ?? 'null') as Death | null; } catch { return null; } })();
-if (death) {
-  sessionStorage.removeItem('killed');
-  const out = document.getElementById('recovery')!;
-  // Compared with what the dead page had acknowledged. This number is measured, not written.
-  const lost = Math.max(0, death.at - wal.seq);
-  const lines = [
-    `process died at record ${death.at}`,
-    `reading write-ahead log: ${wal.records.length} records, every checksum verified`,
-    wal.torn ? `last record was half written (${wal.torn} bytes): discarded` : 'log ends cleanly',
-    ...wal.records.slice(-4).map((r) => `replay ${String(r.seq).padStart(4, '0')} ${r.key}`),
-    `recovered. ${lost} acknowledged records lost.`,
-  ];
-  const back = () => { scrollTo({ top: death.y, behavior: 'instant' }); };
-  back();
-  lines.forEach((l, i) => setTimeout(() => {
-    const p = document.createElement('p');
-    p.textContent = l;
-    if (i === lines.length - 1) p.className = 'done';
-    out.append(p);
-  }, calm ? 0 : i * 130));
-  setTimeout(() => { back(); root.classList.replace('recovering', 'booted'); }, calm ? 900 : lines.length * 130 + 900);
-}
-
-/* ---- Recorder: the live tail of the log, and the button that kills the page ---- */
-const bar = document.getElementById('recorder')!;
-const tail = bar.querySelector('output')!;
-const show = (r?: Rec) => { tail.textContent = r ? `log ${String(r.seq).padStart(4, '0')}  ${r.key}` : 'log empty'; };
-show(wal.records.at(-1));
-wal.onAppend((r) => { show(r); if (!calm) tail.animate([{ color: '#ffb454' }, {}], 700); });
-const kill = async (x?: number, y?: number) => {
-  wal.set('page.scroll', Math.round(scrollY));
-  wal.tear();
-  try { sessionStorage.setItem('killed', JSON.stringify({ at: wal.seq, y: scrollY })); } catch { /* private mode: plain reload */ }
-  if (!calm) await (await import('./shatter')).default(x ?? innerWidth / 2, y ?? innerHeight / 2);
-  location.reload();
-};
-bar.querySelector('button')!.addEventListener('click', (e) => kill(e.clientX, e.clientY));
-document.addEventListener('site:kill', () => kill());
-
-const sections = [...document.querySelectorAll<HTMLElement>('main section[id]')];
-let where = '';
-/* ---- One scroll handler drives every drawing ---- */
-const scrubs = [...document.querySelectorAll<HTMLElement>('[data-scrub]')];
+/* ---- Architecture drawings appear box by box as you scroll ---- */
+const scrubs = calm ? [] : [...document.querySelectorAll<HTMLElement>('[data-scrub]')];
 let queued = false;
 function scrub() {
   queued = false;
   const vh = innerHeight;
-  bar.toggleAttribute('data-on', scrollY > vh * 0.5);
-  if (!calm) for (const el of scrubs) {
-    if (el.closest('[data-later]:not([data-live])')) continue; // not laid out yet
+  for (const el of scrubs) {
     const b = el.getBoundingClientRect();
-    if (b.bottom < -vh || b.top > vh * 2) continue;
     const p = Math.min(1, Math.max(0, (vh * 0.92 - b.top) / (b.height * 0.75 + vh * 0.22)));
-    if (p > Number(el.style.getPropertyValue('--p') || 0) || !el.style.getPropertyValue('--p')) el.style.setProperty('--p', p.toFixed(4)); // a drawing never undraws
+    if (p > Number(el.style.getPropertyValue('--p') || -1)) el.style.setProperty('--p', p.toFixed(4)); // a drawing never undraws
   }
 }
-const onScroll = () => { if (!queued) { queued = true; requestAnimationFrame(scrub); } };
-addEventListener('scroll', onScroll, { passive: true });
-addEventListener('resize', onScroll);
-/* Lay out the sections below the fold one per idle moment. All at once when the visitor is headed there. */
-const later = [...document.querySelectorAll<HTMLElement>('main section[data-later]')];
-const idle = window.requestIdleCallback ?? ((f: () => void) => setTimeout(f, 60));
-const live = () => { const s = later.shift(); if (!s) return; s.dataset.live = ''; if (scrollY) onScroll(); setTimeout(() => idle(live), 60); };
-const liveNow = () => { later.splice(0).forEach((s) => (s.dataset.live = '')); if (scrollY) onScroll(); };
-if (death || location.hash || scrollY > 50) liveNow(); else idle(live);
-document.addEventListener('click', (e) => { if ((e.target as Element).closest?.('a[href*="#"]')) liveNow(); }, true);
-if (scrollY || !document.querySelector('.hero')) onScroll();
-const reading = new IntersectionObserver((es) => {
-  for (const e of es) if (e.isIntersecting && e.target.id !== where) { if (where) wal.set('page.section', e.target.id); where = e.target.id; }
-}, { rootMargin: '-50% 0px -50% 0px' });
-sections.forEach((s) => reading.observe(s));
+if (scrubs.length) {
+  const onScroll = () => { if (!queued) { queued = true; requestAnimationFrame(scrub); } };
+  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', onScroll);
+  onScroll();
+}
 
 /* ---- Packets only move while their drawing is on screen ---- */
 const packets = new IntersectionObserver((es) => es.forEach((e) => { const s = e.target as SVGSVGElement; if (e.isIntersecting && !calm) s.unpauseAnimations(); else s.pauseAnimations(); }));
@@ -122,44 +65,105 @@ addEventListener('keydown', (e) => {
 document.querySelectorAll('[data-terminal]').forEach((b) => b.addEventListener('click', openTerminal));
 
 /* ---- Copy email ---- */
-document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((b) => b.addEventListener('click', async () => {
-  const note = b.parentElement!.querySelector('[role=status]')!;
-  try { await navigator.clipboard.writeText(b.dataset.copy!); note.textContent = 'Copied.'; } catch { location.href = 'mailto:' + b.dataset.copy; }
-}));
-
-/* ---- Entrances: content below the first screen rises in, and headings get their blueprint box ---- */
-const arrow = '<svg viewBox="0 0 18 20"><path d="M1 1l5 17 3.4-6.6L16 9z" fill="#f3efe8" stroke="#08080a"/></svg>';
-const select = (el: HTMLElement) => {
-  const box = document.createElement('span');
-  box.className = 'sel';
-  box.setAttribute('aria-hidden', 'true');
-  box.innerHTML = `<i class="sel-box"></i><i class="sel-tag"></i><i class="sel-arrow">${arrow}</i>`;
-  (box.children[1] as HTMLElement).textContent = `${el.offsetWidth} × ${el.offsetHeight}`;
-  el.append(box);
-};
-const enter = new IntersectionObserver((es) => es.forEach((e) => {
-  if (!e.isIntersecting) return;
-  enter.unobserve(e.target);
-  const el = e.target as HTMLElement;
-  if (el.matches('[data-select]')) select(el);
-  if (el.classList.contains('wait')) { el.classList.add('come'); el.classList.remove('wait'); setTimeout(() => el.classList.remove('come'), 1400); }
-}), { rootMargin: '0px 0px -12% 0px' });
-document.querySelectorAll<HTMLElement>('[data-select], [data-reveal]').forEach((el) => {
-  if (!calm && !death && el.matches('[data-reveal]') && !el.closest('header')) { el.classList.add('wait'); el.style.setProperty('--late', `${Number(el.dataset.reveal || 0) * 0.09}s`); }
-  enter.observe(el);
+const said = document.getElementById('said')!;
+document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((b) => {
+  const label = b.textContent!;
+  let timer = 0;
+  b.style.minWidth = 'max-content';
+  b.addEventListener('click', async () => {
+    let done = true;
+    try { await navigator.clipboard.writeText(b.dataset.copy!); } catch {
+      // Older browsers and blocked clipboards: copy through a selected text box.
+      const t = document.createElement('textarea');
+      t.value = b.dataset.copy!; t.style.cssText = 'position:fixed;opacity:0';
+      document.body.append(t); t.select(); done = document.execCommand('copy'); t.remove(); b.focus();
+    }
+    const w = b.offsetWidth;
+    b.textContent = done ? 'Copied ✓' : b.dataset.copy!;
+    if (done) { b.style.width = `${w}px`; b.style.justifyContent = 'center'; }
+    said.textContent = done ? 'Email address copied' : '';
+    clearTimeout(timer);
+    timer = window.setTimeout(() => { b.textContent = label; b.style.width = ''; said.textContent = ''; }, 2200);
+  });
 });
 
-/* ---- Mouse only: light follows the cursor on panels, buttons lean towards it ---- */
-if (!calm && matchMedia('(hover: hover) and (pointer: fine)').matches) {
-  let pull: HTMLElement | null = null;
+/* ---- Entrances: cards fade up one after another, headings rise line by line from behind a mask ---- */
+function lines(el: HTMLElement) {
+  const before = el.innerHTML, words: { el: HTMLElement; top: number }[] = [];
+  const split = (node: Node, cls: string) => {
+    for (const n of [...node.childNodes]) {
+      if (n.nodeType === Node.TEXT_NODE) {
+        const f = document.createDocumentFragment();
+        for (const w of n.textContent!.split(/(\s+)/)) {
+          if (!w) continue;
+          if (!w.trim()) { f.append(' '); continue; }
+          const s = document.createElement('span');
+          s.className = cls; s.textContent = w;
+          words.push({ el: s, top: 0 }); f.append(s);
+        }
+        (n as ChildNode).replaceWith(f);
+      } else split(n, (n as HTMLElement).className);
+    }
+  };
+  split(el, '');
+  words.forEach((w) => (w.top = w.el.offsetTop));
+  const rows: HTMLElement[][] = [];
+  words.forEach((w, i) => { if (!i || Math.abs(w.top - words[i - 1]!.top) > 8) rows.push([]); rows.at(-1)!.push(w.el); });
+  el.replaceChildren(...rows.flatMap((r, i) => {
+    const mask = document.createElement('span'), line = document.createElement('span');
+    mask.className = 'mask';
+    r.forEach((w, k) => { if (k) line.append(' '); line.append(w); });
+    mask.append(line);
+    line.animate([{ transform: 'translateY(112%)' }, { transform: 'none' }], { duration: 900, delay: i * 110, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' });
+    return i ? [' ', mask] : [mask];
+  }));
+  // Back to plain text once it has landed, so it wraps normally if the window changes.
+  setTimeout(() => { el.innerHTML = before; }, 1000 + rows.length * 110);
+}
+if (!calm) {
+  const enter = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    enter.unobserve(e.target);
+    const el = e.target as HTMLElement;
+    el.classList.remove('wait');
+    if ('lines' in el.dataset) lines(el);
+    else { el.classList.add('come'); setTimeout(() => el.classList.remove('come'), 1500); }
+  }), { rootMargin: '0px 0px -10% 0px' });
+  document.querySelectorAll<HTMLElement>('[data-lines], [data-reveal]').forEach((el) => {
+    if (el.getBoundingClientRect().top < innerHeight * 0.6) return; // already being read
+    el.classList.add('wait');
+    el.style.setProperty('--late', `${Number(el.dataset.reveal || 0) * 0.08}s`);
+    enter.observe(el);
+  });
+}
+
+/* ---- Mouse only: light follows the cursor on panels, buttons lean towards it, and the cursor is a lamp dot ---- */
+if (mouse) {
+  const dot = document.createElement('i'), ring = document.createElement('i');
+  dot.className = 'cur dot'; ring.className = 'cur ring';
+  dot.ariaHidden = ring.ariaHidden = 'true';
+  let pull: HTMLElement | null = null, raf = 0, x = 0, y = 0, rx = 0, ry = 0, s = 1, ts = 1;
+  const step = () => {
+    rx += (x - rx) * 0.22; ry += (y - ry) * 0.22; s += (ts - s) * 0.2;
+    ring.style.transform = `translate3d(${rx.toFixed(1)}px, ${ry.toFixed(1)}px, 0) scale(${s.toFixed(3)})`;
+    raf = Math.abs(x - rx) + Math.abs(y - ry) + Math.abs(ts - s) * 20 > 0.2 ? requestAnimationFrame(step) : 0;
+  };
   addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
     const at = e.target as Element, panel = at.closest?.<HTMLElement>('.panel, .demo'), btn = at.closest?.<HTMLElement>('.btn') ?? null;
-    if (panel) { const b = panel.getBoundingClientRect(); panel.style.setProperty('--mx', `${e.clientX - b.left}px`); panel.style.setProperty('--my', `${e.clientY - b.top}px`); }
+    if (!dot.isConnected) { document.body.append(dot, ring); root.classList.add('cursor'); rx = e.clientX; ry = e.clientY; }
+    x = e.clientX; y = e.clientY;
+    dot.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+    ts = at.closest?.('a, button, input, label') ? 1.7 : 1;
+    root.classList.toggle('typing', !!at.closest?.('dialog, input[type=range]')); // the normal cursor is clearer here
+    if (!raf) raf = requestAnimationFrame(step);
+    if (panel) { const b = panel.getBoundingClientRect(); panel.style.setProperty('--mx', `${x - b.left}px`); panel.style.setProperty('--my', `${y - b.top}px`); }
     if (pull && pull !== btn) pull.style.translate = '';
-    if (btn) { const b = btn.getBoundingClientRect(); btn.style.translate = `${(e.clientX - b.left - b.width / 2) * 0.12}px ${(e.clientY - b.top - b.height / 2) * 0.22}px`; }
+    if (btn) { const b = btn.getBoundingClientRect(); btn.style.translate = `${(x - b.left - b.width / 2) * 0.12}px ${(y - b.top - b.height / 2) * 0.22}px`; }
     pull = btn;
   }, { passive: true });
+  root.addEventListener('pointerleave', () => { root.classList.remove('cursor'); dot.remove(); ring.remove(); });
 }
 
 /* ---- Tour: the site plays itself ---- */
-document.getElementById('tour')?.addEventListener('click', async () => { liveNow(); (await import('./tour')).start(); });
+document.getElementById('tour')?.addEventListener('click', async () => (await import('./tour')).start());

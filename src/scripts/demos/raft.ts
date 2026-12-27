@@ -1,11 +1,9 @@
 import { Raft } from './raft-core';
-import { wal } from '../wal';
 
 export default function mount(root: HTMLElement) {
   const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
   const stage = $('.stage'), canvas = $<HTMLCanvasElement>('canvas'), ctx = canvas.getContext('2d')!;
   const events = $('.events'), acked = $('[data-acked]'), lost = $('[data-lost]'), term = $('[data-term]');
-  let kills = wal.get<number>('raft.kills') ?? 0;
   const raft = new Raft(5, Math.random, (s) => {
     const li = document.createElement('li');
     li.textContent = s;
@@ -14,7 +12,7 @@ export default function mount(root: HTMLElement) {
   });
   const pos = raft.nodes.map((_, i) => { const a = -Math.PI / 2 + (i * 2 * Math.PI) / 5; return [50 + Math.cos(a) * 36, 42 + Math.sin(a) * 31] as const; });
   const toggle = (id: number) => {
-    if (raft.nodes[id]!.up) { raft.kill(id); wal.set('raft.kills', ++kills); } else raft.start(id);
+    if (raft.nodes[id]!.up) raft.kill(id); else raft.start(id);
     paint();
   };
   const buttons = raft.nodes.map((n) => {

@@ -1,5 +1,4 @@
-import { profile, links, projects, skills, about, site } from '../data/site';
-import { wal } from './wal';
+import { profile, links, projects, skills, about, site, gmail } from '../data/site';
 
 const dialog = document.getElementById('terminal') as HTMLDialogElement;
 const out = dialog.querySelector('.out') as HTMLElement;
@@ -12,33 +11,31 @@ function print(line: Line, cls = '') {
   const p = document.createElement('p');
   p.className = cls;
   if (typeof line === 'string') p.textContent = line;
-  else { const a = document.createElement('a'); a.href = line.href; a.textContent = line.text; p.append(a); }
+  else { const a = document.createElement('a'); a.href = line.href; a.textContent = line.text; if (!line.href.startsWith('/')) { a.target = '_blank'; a.rel = 'noopener'; } p.append(a); }
   out.append(p);
 }
 const go = (href: string) => { print(`opening ${href}`); setTimeout(() => (location.href = href), 250); };
 const help: [string, string][] = [
-  ['whoami', 'who built this'], ['projects', 'the four systems'], ['open <project>', projects.map((p) => p.slug).join(', ')],
+  ['whoami', 'who built this'], ['projects', 'what I have built'], ['open <project>', projects.map((p) => p.slug).join(', ')],
   ['skills', 'cat skills.json'], ['resume', 'open the PDF'], ['contact', 'email and profiles'], ['github', 'open GitHub'], ['linkedin', 'open LinkedIn'], ['leetcode', 'open LeetCode'],
-  ['wal', "show this page's write-ahead log"], ['kill -9 site', 'crash this page'], ['source', 'code of this website'], ['clear', 'clear the screen'],
+  ['source', 'code of this website'], ['clear', 'clear the screen'],
 ];
 const commands: Record<string, (arg: string) => void> = {
   help: () => help.forEach(([c, d]) => print(c.padEnd(16) + d)),
-  whoami: () => { print(`${profile.firstName} ${profile.lastName}. ${profile.role}`); print(about[1]!); },
+  whoami: () => { print(`${profile.firstName} ${profile.lastName}`); print(about[0]!); },
   projects: () => projects.forEach((p, i) => print({ text: `${String(i + 1).padStart(2, '0')}  ${p.name.padEnd(11)}${p.tagline}`, href: `/projects/${p.slug}` })),
   open: (a) => { const p = projects.find((x) => x.slug === a.toLowerCase()); p ? go(`/projects/${p.slug}`) : print(`no such project: ${a || '(empty)'}. Try: ${projects.map((x) => x.slug).join(', ')}`, 'err'); },
   skills: () => Object.entries(skills).forEach(([k, v]) => print(`${k}: ${v.join(', ')}`)),
   resume: () => go(profile.resume),
-  contact: () => { print({ text: profile.email, href: `mailto:${profile.email}` }); Object.values(links).forEach((l) => print({ text: l, href: l })); },
+  contact: () => { print({ text: profile.email, href: gmail }); Object.values(links).forEach((l) => print({ text: l, href: l })); },
   github: () => go(links.github), linkedin: () => go(links.linkedin), leetcode: () => go(links.leetcode), source: () => go(site.source),
-  wal: () => { print(`${wal.records.length} records, stored only in your browser`); wal.records.slice(-12).forEach((r) => print(`${String(r.seq).padStart(4, '0')}  ${r.key}  ${JSON.stringify(r.value)}`)); },
-  kill: () => { dialog.close(); document.dispatchEvent(new Event('site:kill')); },
   clear: () => out.replaceChildren(),
   exit: () => dialog.close(),
   ls: () => commands.projects!(''),
   sudo: (a) => {
     if (a.toLowerCase() !== 'hire naman') return print('naman is not in the sudoers file. Try: sudo hire naman', 'err');
-    ['[sudo] password for recruiter: ********', 'checking for lost writes... 0', 'checking for double charges... 0', 'permission granted.'].forEach((l, i) => setTimeout(() => { print(l, i === 3 ? 'ok' : ''); out.scrollTop = 1e6; }, i * 380));
-    setTimeout(() => { print({ text: `write the offer: ${profile.email}`, href: `mailto:${profile.email}?subject=${encodeURIComponent('sudo hire naman')}` }); out.scrollTop = 1e6; }, 1600);
+    ['[sudo] password for recruiter: ********', 'checking references... ok', 'checking availability... open', 'permission granted.'].forEach((l, i) => setTimeout(() => { print(l, i === 3 ? 'ok' : ''); out.scrollTop = 1e6; }, i * 380));
+    setTimeout(() => { print({ text: `write the offer: ${profile.email}`, href: `${gmail}&su=${encodeURIComponent('sudo hire naman')}` }); out.scrollTop = 1e6; }, 1600);
   },
 };
 function run(raw: string) {
@@ -62,7 +59,7 @@ input.addEventListener('keydown', (e) => {
     at = Math.max(0, Math.min(history.length, at + (e.key === 'ArrowUp' ? -1 : 1)));
     input.value = history[at] ?? '';
   } else if (e.key === 'Tab' && input.value) {
-    const all = [...Object.keys(commands), ...projects.map((p) => 'open ' + p.slug), 'sudo hire naman', 'kill -9 site'];
+    const all = [...Object.keys(commands), ...projects.map((p) => 'open ' + p.slug), 'sudo hire naman'];
     const hit = all.find((c) => c.startsWith(input.value) && c !== input.value);
     if (hit) { e.preventDefault(); input.value = hit; }
   }

@@ -13,28 +13,32 @@ const s = p.study;
 <Base title={`${p.name}: ${p.tagline} | Naman Pardasani`} description={`${p.name} by Naman Pardasani. ${p.tagline}. How it works, how it was tested, what broke and how it was fixed.`}>
   <article class="wrap">
     <header class="lit">
+      <a class="line back" href="/#projects"><span aria-hidden="true">←</span> All projects</a>
       <p class="n"><b>{String(index + 1).padStart(2, '0')}</b><i aria-hidden="true"></i><span>{p.date}</span></p>
       <h1 class="big" data-t={p.name} style={`view-transition-name: ${p.slug}; --fit: ${fit(p.name)}`}>{p.name}</h1>
       <div class="lead">
-        <p class="problem">{p.problem}</p>
+        <p class="problem">{p.plain}</p>
         <div>
+          <p class="ask">{p.problem}</p>
           <p>{s.summary}</p>
           <div class="links">
-            {p.links.demo && <a class="btn btn-primary" href={p.links.demo}>Live demo</a>}
-            <a class:list={['btn', { 'btn-primary': !p.links.demo }]} href={p.links.github}>Code on GitHub</a>
+            {p.links.demo && <a class="btn btn-primary" href={p.links.demo} target="_blank" rel="noopener">Live demo</a>}
+            <a class="btn" href="#demo">Try the interactive demo</a>
+            <a class:list={['btn', { 'btn-primary': !p.links.demo }]} href={p.links.github} target="_blank" rel="noopener">Code on GitHub</a>
           </div>
           {p.links.demoNote && <p class="wake">{p.links.demoNote}</p>}
         </div>
       </div>
     </header>
     <div class="panel pad"><Metrics metrics={p.metrics} /></div>
-    <section id="architecture"><h2><span data-select>How it <span class="hot">fits together</span></span></h2><div class="panel pad" data-reveal><Diagram diagram={p.diagram} name={p.name} /></div></section>
-    <section id="decisions" class="lit"><h2><span data-select>Decisions <span class="hot">that mattered</span></span></h2>
+    <section id="built" class="split"><h2 data-lines>What <span class="hot">I built</span></h2><ul data-reveal>{p.built.map((t) => <li>{t}</li>)}</ul></section>
+    <section id="demo" aria-label="Interactive demo"><Demo slug={p.slug} /></section>
+    <section id="architecture"><h2 data-lines>How it <span class="hot">fits together</span></h2><div class="panel pad" data-reveal><Diagram diagram={p.diagram} name={p.name} /></div></section>
+    <section id="decisions" class="lit"><h2 data-lines>Decisions <span class="hot">that mattered</span></h2>
       <div class="decisions">{s.decisions.map((d, i) => <div class="panel" data-reveal={i % 2}><h3>{d.title}</h3><p>{d.body}</p></div>)}</div>
     </section>
-    <section id="demo" aria-label="Interactive demo"><Demo slug={p.slug} /></section>
-    <section id="testing" class="split"><h2><span data-select>How I tried <span class="hot">to break it</span></span></h2><ul data-reveal>{s.testing.map((t) => <li>{t}</li>)}</ul></section>
-    <section id="bugs" class="lit"><h2><span data-select>What <span class="hot">broke</span></span></h2>
+    <section id="testing" class="split"><h2 data-lines>How I tried <span class="hot">to break it</span></h2><ul data-reveal>{s.testing.map((t) => <li>{t}</li>)}</ul></section>
+    <section id="bugs" class="lit"><h2 data-lines>What <span class="hot">broke</span></h2>
       {s.bugs.map((b) => (
         <div class="panel bug" data-reveal>
           <h3>{b.title}</h3>
@@ -42,7 +46,7 @@ const s = p.study;
         </div>
       ))}
     </section>
-    <section id="limits" class="split"><h2><span data-select>What it <span class="hot">does not do yet</span></span></h2><ul data-reveal>{s.limits.map((t) => <li>{t}</li>)}</ul></section>
+    <section id="limits" class="split"><h2 data-lines>What it <span class="hot">does not do yet</span></h2><ul data-reveal>{s.limits.map((t) => <li>{t}</li>)}</ul></section>
     <ul class="chips">{p.tech.map((t) => <li>{t}</li>)}</ul>
   </article>
   <a class="next lit" href={`/projects/${next.slug}`}><span class="wrap"><span>Next project</span><strong class="big" data-t={next.name} style={`view-transition-name: ${next.slug}; --fit: ${fit(next.name)}`}>{next.name}</strong></span></a>
@@ -50,7 +54,7 @@ const s = p.study;
 <style>
   article { display: grid; gap: clamp(80px, 9vw, 140px); }
   article > :global(*) { min-width: 0; }
-  header { --lamp: radial-gradient(50% 70% at 78% 30%, rgb(200 88 28 / .42), transparent 100%); padding-top: 130px; }
+  header { --lamp: radial-gradient(50% 70% at 78% 30%, rgb(200 88 28 / .42), transparent 100%); padding-top: 104px; }
   header::before { -webkit-mask: linear-gradient(#000 70%, transparent) !important; mask: linear-gradient(#000 70%, transparent) !important; }
   .n { display: flex; align-items: center; gap: 18px; margin-bottom: 14px; font: 400 .875rem var(--mono); color: var(--muted); }
   .n b { font: 800 clamp(3rem, 4.6vw, 4.8rem)/.8 var(--display); color: var(--red); }
@@ -60,9 +64,10 @@ const s = p.study;
   .lead, .split { display: grid; grid-template-columns: 1fr 1fr; gap: 32px clamp(40px, 7vw, 120px); }
   .lead { margin-top: clamp(28px, 4vw, 60px); }
   .problem { font: 800 var(--t-statement)/.92 var(--display); letter-spacing: -.01em; text-wrap: balance; }
-  .lead div > p:first-child { font-size: 1.125rem; line-height: 1.65; }
+  .lead div > p { font-size: 1.125rem; line-height: 1.65; } .lead .ask { font-weight: 600; margin-bottom: 14px; } .lead .wake { font-size: .875rem; }
+  .back { display: inline-block; margin-bottom: 30px; color: var(--muted); }
   .links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
-  .wake { color: var(--muted); font-size: .875rem; margin-top: 12px; }
+  .lead .wake { color: var(--muted); font-size: .875rem; margin-top: 12px; }
   h2 { margin-bottom: clamp(50px, 4.4vw, 64px); }
   .split h2 { margin: 0; }
   .decisions { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
@@ -78,8 +83,7 @@ const s = p.study;
   .fix dt { color: var(--amber); }
   .next { display: block; margin-top: clamp(90px, 11vw, 170px); padding-block: 60px 40px; border-top: 1px solid var(--edge); text-decoration: none; overflow: clip; }
   .next .wrap { display: block; } .next .wrap > span { color: var(--muted); }
-  .next strong { display: block; --p: .23; transition: --p .5s; }
-  .next:hover strong { --p: 1; }
+  .next strong { display: block;  } .next strong::after { opacity: 0; transition: opacity .4s; }
+  .next:hover strong::after, .next:focus-visible strong::after { opacity: 1; }
   @media (max-width: 820px) { .lead, .split, .decisions, .bug dl { grid-template-columns: 1fr; } }
 </style>
-<style is:global>@property --p { syntax: '<number>'; inherits: true; initial-value: 1; }</style>

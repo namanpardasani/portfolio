@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { Raft } from '../src/scripts/demos/raft-core.ts';
 import { bucketFor, murmur3 } from '../src/scripts/demos/rollout-core.ts';
 import { blast } from '../src/scripts/demos/blast-core.ts';
-import { Wal, crc32 } from '../src/scripts/wal.ts';
 
 const seeded = (s: number) => () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 2 ** 32; };
 
@@ -48,24 +47,4 @@ test('blast: only callers are affected, decaying per hop', () => {
   const b = blast('c', [['a', 'b'], ['b', 'c'], ['c', 'd']]);
   assert.deepEqual([...b.keys()], ['c', 'b', 'a']);
   assert.equal(b.get('a')!.score, 0.36);
-});
-test('wal: recovers every record, drops a torn tail at any cut point, compacts', () => {
-  assert.equal(crc32('123456789'), 'cbf43926');
-  const mem = new Map<string, string>();
-  const store = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v) };
-  const w = new Wal(store);
-  for (let i = 1; i <= 20; i++) w.set('k' + (i % 3), { i, s: 'a b\n₹' });
-  w.tear();
-  const r = new Wal(store);
-  assert.equal(r.records.length, 20); assert.ok(r.torn > 0); assert.equal(new Wal(store).torn, 0);
-  const full = mem.get('naman.wal')!;
-  for (let cut = 0; cut < full.length; cut++) {
-    mem.set('naman.wal', full.slice(0, cut));
-    assert.equal(new Wal(store).records.length, full.slice(0, cut).split('\n').length - 1);
-  }
-  mem.clear(); const c = new Wal(store);
-  for (let i = 1; i <= 950; i++) c.set('k' + (i % 7), i);
-  const d = new Wal(store);
-  assert.equal(d.seq, 950); assert.ok(d.records.length <= 200);
-  for (let k = 0; k < 7; k++) assert.equal(d.get('k' + k), c.get('k' + k));
 });

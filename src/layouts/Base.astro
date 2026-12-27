@@ -1,18 +1,17 @@
 ---
 import '../styles/global.css';
-import Boot from '../components/Boot.astro';
 import { site, nav, profile, links, education } from '../data/site';
-interface Props { tour?: boolean; title?: string; description?: string; greet?: boolean; index?: boolean }
-const { title = site.title, description = site.description, greet = false, tour = false, index = true } = Astro.props;
+interface Props { home?: boolean; title?: string; description?: string; index?: boolean }
+const { title = site.title, description = site.description, home = false, index = true } = Astro.props;
 const canonical = new URL(Astro.url.pathname.replace(/\.html$/, '').replace(/(.)\/$/, '$1'), site.url).href;
 const og = new URL('/og.png', site.url).href;
 const name = `${profile.firstName} ${profile.lastName}`;
 const schema = {
   '@context': 'https://schema.org',
   '@graph': [
-    { '@type': 'Person', '@id': site.url + '/#person', name, url: site.url, image: og, jobTitle: 'Software Engineering Student', email: `mailto:${profile.email}`,
-      alumniOf: { '@type': 'CollegeOrUniversity', name: education.school }, address: { '@type': 'PostalAddress', addressLocality: 'Jaipur', addressCountry: 'IN' },
-      knowsAbout: ['Distributed systems', 'Databases', 'Backend engineering', 'Payments', 'Developer tools'], sameAs: Object.values(links) },
+    { '@type': 'Person', '@id': site.url + '/#person', name, url: site.url, image: og, jobTitle: 'Software Engineer', description: site.description, email: profile.email,
+      affiliation: { '@type': 'CollegeOrUniversity', name: education.school }, address: { '@type': 'PostalAddress', addressLocality: 'Jaipur', addressCountry: 'IN' },
+      knowsAbout: ['Software engineering', 'Full-stack development', 'Backend development', 'Artificial intelligence', 'Databases'], sameAs: Object.values(links) },
     { '@type': 'WebSite', '@id': site.url + '/#website', url: site.url, name, description: site.description, inLanguage: 'en', publisher: { '@id': site.url + '/#person' } },
   ],
 };
@@ -45,7 +44,7 @@ const updated = new Date();
     <link rel="apple-touch-icon" href="/icon-180.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    {(greet ? ['sofia-condensed', 'inter', 'instrument-serif-italic'] : ['inter', 'sofia-condensed']).map((f) => (
+    {(home ? ['sofia-condensed', 'inter', 'instrument-serif-italic'] : ['inter', 'sofia-condensed']).map((f) => (
       <link rel="preload" href={`/fonts/${f}.woff2`} as="font" type="font/woff2" crossorigin />
     ))}
     <script type="application/ld+json" is:inline set:html={JSON.stringify(schema)} />
@@ -53,29 +52,28 @@ const updated = new Date();
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <div class="backdrop" aria-hidden="true"></div>
-    <Boot greet={greet} />
     <header class="wrap top">
       <a class="mark" href="/" aria-label={`${name}, home`}><span class="user">naman</span><span class="at">@portfolio</span></a>
-      {tour && <button class="tour" id="tour" type="button"><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0l10 6-10 6z" /></svg>Tour</button>}
+      {home && <button class="tour" id="tour" type="button"><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0l10 6-10 6z" /></svg>Tour</button>}
       <nav aria-label="Main">
-        {nav.map((n, i) => <a href={n.href} class:list={{ ext: i > 0 }}>{n.label}</a>)}
-        <a href={profile.resume} class="resume">Resume</a>
+        {nav.map((n, i) => <a href={n.href} class:list={{ ext: i !== 1 }}>{n.label}</a>)}
+        <a href={profile.resume} target="_blank" rel="noopener" class="resume">Resume</a>
         <button data-terminal aria-label="Open terminal" title="Press / to open">&gt;_</button>
       </nav>
     </header>
     <main id="main"><slot /></main>
     <footer class="wrap bottom">
       <p>Designed and built by {name}. Updated <time datetime={updated.toISOString().slice(0, 10)}>{updated.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: profile.timeZone })}</time>.</p>
-      <p>This page keeps a write-ahead log in your browser, and nowhere else. <a href={site.source}>Read the source</a></p>
+      <p><a class="line" href={site.source} target="_blank" rel="noopener">See how this site is built</a></p>
     </footer>
 
-    <div id="recorder"><output aria-label="Latest log record"></output><button type="button">Kill this website</button></div>
+    <p class="said" role="status" id="said"></p>
 
     <dialog id="terminal" aria-label="Terminal">
       <div class="bar"><span>naman@portfolio</span><button data-close aria-label="Close terminal">esc</button></div>
       <div class="out" aria-live="polite"></div>
       <form><label for="cmd">$</label><input id="cmd" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-label="Command" /></form>
-      <div class="quick">{['help', 'projects', 'wal', 'kill -9 site', 'sudo hire naman'].map((c) => <button type="button" data-run={c}>{c}</button>)}</div>
+      <div class="quick">{['help', 'projects', 'skills', 'contact', 'sudo hire naman'].map((c) => <button type="button" data-run={c}>{c}</button>)}</div>
     </dialog>
     <script>import '../scripts/main';</script>
   </body>
@@ -86,25 +84,19 @@ const updated = new Date();
   .mark { font: 600 .9375rem var(--mono); padding: 12px 0; }
   .user { color: var(--amber); }
   .at { color: var(--muted); }
-  .tour { display: flex; align-items: center; gap: 9px; margin: 0 auto 0 22px; min-height: 36px; padding: 0 16px 0 14px; border-radius: 18px; background: var(--amber); color: #14100a; font: 600 .875rem var(--body); box-shadow: 0 0 30px rgb(255 160 60 / .35); transition: background-color .2s, box-shadow .2s; }
-  .tour:hover { background: #ffc981; box-shadow: 0 0 44px rgb(255 160 60 / .6); } .tour svg { width: 9px; fill: currentColor; }
+  .tour { display: flex; align-items: center; gap: 9px; margin: 0 auto 0 22px; min-height: 36px; padding: 0 16px 0 14px; border-radius: 18px; border: 1px solid rgb(255 180 84 / .45); color: var(--amber); font: 600 .875rem var(--body); transition: background-color .2s; }
+  .tour:hover { background: rgb(255 180 84 / .14); } .tour svg { width: 9px; fill: currentColor; }
   @media (max-width: 720px) { .tour { margin-left: 14px; padding: 0 12px 0 11px; gap: 7px; } }
   nav { display: flex; align-items: center; gap: clamp(16px, 2.6vw, 40px); font-size: .9375rem; }
   nav a { padding: 12px 0; color: var(--muted); transition: color .2s; }
   nav a:hover, nav .resume { color: var(--text); }
   nav button { font: 600 .9375rem var(--mono); width: 44px; height: 40px; border: 1px solid rgb(96 140 230 / .32); border-radius: 4px; background: var(--bg); }
   nav button:hover { border-color: var(--amber); color: var(--amber); }
-  @media (max-width: 720px) { nav .ext { display: none; } .at { display: none; } }
-  @media (max-width: 350px) { .top .tour ~ nav a:first-child { display: none; } }
+  @media (max-width: 720px) { nav a.ext { display: none; } .at { display: none; } }
+  @media (max-width: 380px) { .top nav a:not(.resume) { display: none; } }
 
-  .bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 40px; padding-block: 34px 100px; border-top: 1px solid var(--line); color: var(--muted); font-size: .875rem; }
+  .bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 40px; padding-block: 30px 40px; border-top: 1px solid var(--line); color: var(--muted); font-size: .875rem; }
 
-  #recorder { position: fixed; z-index: 20; right: 20px; bottom: 18px; display: flex; align-items: center; gap: 14px; padding: 5px 5px 5px 16px; background: #0d111e; border: 1px solid rgb(96 140 230 / .3); border-radius: 5px; font: 400 .8125rem var(--mono); color: var(--muted); translate: 0 90px; visibility: hidden; transition: translate .35s var(--ease), visibility 0s .35s; }
-  #recorder[data-on] { translate: none; visibility: visible; transition: translate .35s var(--ease); }
-  #recorder output { white-space: pre; min-width: 21ch; }
-  #recorder button { min-height: 38px; padding: 0 14px; border-radius: 3px; background: var(--red); color: #170403; font: 600 .875rem var(--body); box-shadow: 0 0 26px rgb(255 70 50 / .4); }
-  #recorder button:hover { background: #ff7a70; }
-  @media (max-width: 560px) { #recorder { right: 12px; bottom: 12px; padding-left: 12px; } #recorder output { min-width: 0; max-width: 9ch; overflow: hidden; } }
 
   dialog { width: min(820px, calc(100vw - 24px)); height: min(560px, calc(100dvh - 24px)); margin: auto; padding: 0; background: #090c16; color: var(--text); border: 1px solid rgb(96 140 230 / .32); border-radius: 6px; font: 400 .875rem/1.7 var(--mono); box-shadow: 0 40px 120px #000; }
   dialog[open] { display: flex; flex-direction: column; }

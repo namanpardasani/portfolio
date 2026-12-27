@@ -1,10 +1,8 @@
 # namanpardasani.vercel.app
 
-My portfolio. It is a static site that keeps its own write-ahead log.
+My portfolio: who I am, what I have built, and how to reach me. A fast static site.
 
-Interactions are appended to a checksummed log in your browser. Press **Kill this website** and the page writes half a record, falls apart and reloads for real. On the way back up it verifies every checksum, throws away the torn record and replays the rest. The code is in [`src/scripts/wal.ts`](src/scripts/wal.ts), and a test cuts the log at every possible position to check recovery.
-
-The project demos are small working models:
+Each project page has a small working model of its main idea:
 
 | Demo | Code |
 |---|---|
@@ -18,7 +16,7 @@ The project demos are small working models:
 ```sh
 npm install
 npm run dev      # http://localhost:4321
-npm test         # log recovery, 300 seeded Raft runs with random kills, hashing
+npm test         # 300 seeded Raft runs with random kills, hashing
 npm run build    # type-check and build into dist/
 ```
 

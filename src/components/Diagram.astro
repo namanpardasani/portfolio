@@ -1,6 +1,5 @@
 ---
 import type { Diagram } from '../data/site';
-import { wander } from '../scripts/wander';
 interface Props { diagram: Diagram; name: string }
 const { diagram: d, name } = Astro.props;
 type P = [number, number];
@@ -31,15 +30,14 @@ function layout(tall: boolean) {
   const span = d.cols + d.rows * 0.4;
   const nodes = d.nodes.map((n) => ({ ...n, p: put(n.at), i: ((n.at[0] + n.at[1] * 0.4) / span) * 0.8 }));
   const order = new Map(nodes.map((n) => [n.id, n.i]));
-  const cursors = (tall ? [[1, 5, 8]] : [[1, 4, 7, 2], [3, 9, 5, 0], [6, 2, 8, 4]]).map((stops) => wander(stops.map((k) => { const at = nodes[k % nodes.length]!.p; return [at[0] + bw / 2, at[1] + bh / 2]; })));
-  return { W, H, bw, bh, nodes, tall, cursors, edges: edges.map((path, i) => ({ path, i: Math.max(0, Math.min(order.get(d.edges[i]![0])!, order.get(d.edges[i]![1])!)) + 0.05 })) };
+  return { W, H, bw, bh, nodes, tall, edges: edges.map((path, i) => ({ path, i: Math.max(0, Math.min(order.get(d.edges[i]![0])!, order.get(d.edges[i]![1])!)) + 0.05 })) };
 }
 const text = `${name} architecture: ` + d.edges.map(([a, b]) => `${d.nodes.find((n) => n.id === a)!.label} to ${d.nodes.find((n) => n.id === b)!.label}`).join(', ');
 ---
 <figure class="diagram" data-scrub>
   {[layout(false), layout(true)].map((g, v) => (
     <svg class={g.tall ? 'tall' : 'wide'} viewBox={`-4 -4 ${g.W + 8} ${g.H + 8}`} role="img" aria-label={v ? undefined : text} aria-hidden={v ? 'true' : undefined} data-packets>
-      {g.edges.map((e) => <path class="edge" d={e.path} pathLength="1" style={`--i:${e.i.toFixed(3)}`} />)}
+      {g.edges.map((e) => <path class="edge" d={e.path} style={`--i:${e.i.toFixed(3)}`} />)}
       {g.edges.map((e, n) => (
         <g class="packet">
           <circle r={g.tall ? 7 : 11} opacity=".22" /><circle r={g.tall ? 2.8 : 4} />
@@ -56,11 +54,6 @@ const text = `${name} architecture: ` + d.edges.map(([a, b]) => `${d.nodes.find(
           </g>
         </g>
       ))}
-      {g.cursors.map((c, n) => (
-        <path class="cursor" d="M0 0l5 17 3.4-6.6L15 8z">
-          <animateMotion path={c.path} dur={`${11 + n * 3}s`} begin={`-${n * 4 + 0.01}s`} repeatCount="indefinite" calcMode="spline" keyPoints={c.keys} keyTimes={c.times} keySplines={c.splines} />
-        </path>
-      ))}
     </svg>
   ))}
   <figcaption>{d.caption}</figcaption>
@@ -69,12 +62,11 @@ const text = `${name} architecture: ` + d.edges.map(([a, b]) => `${d.nodes.find(
   .diagram { --p: 1; }
   svg { display: block; width: 100%; height: auto; overflow: visible; }
   .tall { display: none; }
-  .edge { fill: none; stroke: var(--cyan); stroke-width: 1.6; stroke-dasharray: 1; stroke-dashoffset: calc(1 - clamp(0, (var(--p) - var(--i)) * 6, 1)); opacity: .9; }
+  .edge { fill: none; stroke: var(--cyan); stroke-width: 1.6; opacity: clamp(0, (var(--p) - var(--i)) * 6, .9); }
   .packet { fill: var(--amber); opacity: clamp(0, (var(--p) - .93) * 20, 1); }
   .ghost-box { fill: none; stroke: rgb(77 159 255 / .32); stroke-dasharray: 3 5; }
   .live-box { opacity: clamp(0, (var(--p) - var(--i)) * 8, 1); }
   .live-box rect { fill: #08101f; stroke: var(--blue); stroke-width: 1.3; }
-  .cursor { fill: #f3efe8; stroke: #08080a; opacity: clamp(0, (var(--p) - .5) * 5, 1); }
   .key .live-box rect { fill: #2a1808; stroke: var(--amber); filter: drop-shadow(0 0 14px rgb(255 150 50 / .55)); }
   text { text-anchor: middle; font-family: var(--mono); }
   .label { fill: var(--text); font-size: 17px; font-weight: 600; }
@@ -83,7 +75,8 @@ const text = `${name} architecture: ` + d.edges.map(([a, b]) => `${d.nodes.find(
   figcaption { color: #b4b8c4; max-width: 60ch; margin-top: 26px; }
   @media (max-width: 820px) {
     .wide { display: none; } .tall { display: block; max-width: 460px; margin-inline: auto; }
+    .packet { display: none; }
     .tall .label { font-size: 11.5px; }
   }
-  @media (prefers-reduced-motion: reduce) { .packet, .cursor { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .packet { display: none; } }
 </style>

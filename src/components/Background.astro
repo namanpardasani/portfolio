@@ -1,58 +1,52 @@
 ---
-import { experience, education, skills, achievements } from '../data/site';
-import Roadmap from './Roadmap.astro';
-const groups = Object.entries(skills);
+import { milestones, projects, skills } from '../data/site';
+const time = (when: string) => Date.parse(`1 ${when}`);
+const stops = [...milestones.map((m) => ({ href: '', ahead: false, ...m })), ...projects.map((p) => ({ when: p.date, what: `Built ${p.name}`, note: p.short, href: `/projects/${p.slug}`, ahead: false }))]
+  .sort((a, b) => time(a.when) - time(b.when));
 ---
-<section id="experience" class="wrap lit" data-later>
-  <h2><span data-select>Where I <span class="hot">have been</span></span></h2>
-  <Roadmap />
-  <div class="grid">
-    {experience.map((e) => (
-      <article class="panel job" data-reveal>
-        <p class="when">{e.period}</p>
-        <h3>{e.role}</h3><p class="org">{e.company}</p>
-        <ul>{e.points.map((x) => <li>{x}</li>)}</ul>
-      </article>
+<section id="experience" class="wrap lit">
+  <h2 data-lines>Where I <span class="hot">have been</span></h2>
+  <ol class="road">
+    {stops.map((s, i) => (
+      <li class:list={{ ahead: s.ahead }} data-reveal={i}>
+        <p class="when">{s.when}</p>
+        <h3>{s.href ? <a class="line" href={s.href}>{s.what}</a> : s.what}</h3>
+        <p class="note">{s.note}</p>
+      </li>
     ))}
-    <article class="panel" data-reveal="1">
-      <p class="when">{education.period}</p>
-      <h3>{education.degree}</h3><p class="org">{education.school}</p>
-      <p class="cgpa"><b>{education.cgpa}</b> CGPA</p>
-    </article>
-    <article class="panel wins" data-reveal="2">
-      <p class="when">Along the way</p>
-      <ul>{achievements.map((a) => <li>{a}</li>)}</ul>
-    </article>
-  </div>
+  </ol>
 </section>
-<section id="skills" class="wrap lit" data-later>
-  <h2><span data-select>What I <span class="hot">work with</span></span></h2>
+<section id="skills" class="wrap lit">
+  <h2 data-lines>What I <span class="hot">work with</span></h2>
   <div class="panel term" data-reveal>
-    <p class="cmd"><span class="u">naman@portfolio:~$</span> cat skills.json</p>
-    <pre tabindex="0" aria-label="Skills"><code><span class="l">{'{'}</span>{groups.map(([k, v], i) => <span class="l">  <span class="k">"{k}"</span>: [{v.map((x, n) => <><span class="v">"{x}"</span>{n < v.length - 1 ? ', ' : ''}</>)}]{i < groups.length - 1 ? ',' : ''}</span>)}<span class="l">{'}'}</span></code></pre>
-    <p class="mode"><b>NORMAL</b><span>skills.json</span><span class="end">{groups.length + 2} lines</span></p>
+    <p class="cmd" aria-hidden="true"><span class="u">naman@portfolio:~$</span> cat skills.json</p>
+    <dl>{Object.entries(skills).map(([k, v]) => <div><dt>{k}</dt><dd><ul class="chips">{v.map((x) => <li>{x}</li>)}</ul></dd></div>)}</dl>
   </div>
 </section>
 <style>
-  section { padding-block: clamp(80px, 9vw, 150px); }
+  section { padding-block: clamp(60px, 6.4vw, 104px); }
   #skills { --lamp: radial-gradient(50% 60% at 12% 55%, rgb(170 74 22 / .3), transparent 100%); }
-  h2 { margin-bottom: clamp(44px, 5vw, 72px); } h2 > span { display: inline-block; }
-  .grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 24px; }
-  article { padding: clamp(24px, 2.8vw, 42px); }
-  .job { grid-row: span 2; } .wins { grid-column: 2; }
-  .job h3 { font-size: clamp(2.6rem, 4.6vw, 4.6rem); line-height: .88; }
-  .when { font: 400 .875rem var(--mono); color: var(--amber); margin-bottom: 16px; }
-  .org { margin-top: 8px; font-weight: 600; }
-  li { color: #b4b8c4; max-width: 62ch; margin-top: 14px; } .job li { font-size: 1.0625rem; }
-  .cgpa { margin-top: 18px; color: #b4b8c4; } .cgpa b { font: 800 4.4rem/.8 var(--cond); color: var(--orange); text-shadow: 0 0 40px rgb(255 120 40 / .45); margin-right: 8px; }
-  .wins li { margin-top: 9px; padding-left: 20px; position: relative; } .wins li::before { content: '*'; position: absolute; left: 0; top: .1em; font-family: var(--mono); color: var(--red); }
+  h2 { margin-bottom: clamp(32px, 3.6vw, 56px); }
 
-  .term { font: 400 clamp(.8125rem, 1.12vw, 1rem)/2 var(--mono); }
-  .cmd { padding: 14px clamp(18px, 2.4vw, 32px); border-bottom: 1px solid var(--edge); } .u { color: var(--amber); }
-  pre { font: inherit; color: #7f8aa5; white-space: pre-wrap; padding: 22px clamp(18px, 2.4vw, 32px) 26px 0; counter-reset: l; }
-  .l { display: block; counter-increment: l; position: relative; padding-left: clamp(46px, 5vw, 72px); } .l::before { content: counter(l); position: absolute; left: 0; width: clamp(28px, 3vw, 44px); text-align: right; color: #7f8aa5; }
-  .l:hover { background: rgb(120 160 255 / .06); }
-  .k { color: var(--cyan); } .v { color: #ffd9a3; }
-  .mode { display: flex; gap: 18px; border-top: 1px solid var(--edge); font-size: .75rem; line-height: 1; color: var(--muted); } .mode > * { padding: 9px 0; } .mode b { background: var(--amber); color: #14100a; padding-inline: 13px; } .end { margin-left: auto; padding-right: 18px !important; }
-  @media (max-width: 900px) { .grid { grid-template-columns: minmax(0, 1fr); } .wins { grid-column: auto; } }
+  .road { position: relative; display: grid; grid-template-columns: repeat(7, 1fr); gap: 0 clamp(16px, 1.8vw, 30px); }
+  .road li { position: relative; padding-top: 40px; }
+  .road li::before { content: ''; position: absolute; left: 0; right: calc(clamp(16px, 1.8vw, 30px) * -1); top: 6px; height: 2px; background: linear-gradient(90deg, var(--amber), rgb(255 180 84 / .45)); }
+  .road li:last-child::before { display: none; }
+  .road li::after { content: ''; position: absolute; left: 0; top: 0; width: 14px; height: 14px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 0 6px rgb(255 160 60 / .16), 0 0 26px rgb(255 160 60 / .6); }
+  .road .ahead::after { background: var(--bg); border: 2px solid var(--blue); box-shadow: none; }
+  .when { font: 400 .8125rem var(--mono); color: var(--amber); } .ahead .when { color: #8fc0ff; }
+  .road h3 { font: 600 1.0625rem/1.3 var(--body); letter-spacing: 0; margin: 8px 0 6px; }
+  .note { color: #b4b8c4; font-size: .875rem; line-height: 1.5; }
+  @media (max-width: 1180px) {
+    .road { grid-template-columns: minmax(0, 1fr); }
+    .road li { padding: 0 0 26px 38px; } .road li:last-child { padding-bottom: 0; }
+    .road li::before { left: 6px; right: auto; top: 6px; bottom: -6px; width: 2px; height: auto; background: rgb(255 180 84 / .5); } .road li::after { top: 4px; }
+    .road h3 { margin: 4px 0; } .note { font-size: .9375rem; }
+  }
+
+  .cmd { padding: 15px clamp(18px, 2.4vw, 34px); border-bottom: 1px solid var(--edge); font: 400 .9375rem var(--mono); } .u { color: var(--amber); }
+  dl { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(26px, 2.8vw, 42px) clamp(32px, 5vw, 80px); padding: clamp(22px, 2.8vw, 42px) clamp(18px, 2.4vw, 34px); }
+  dt { font: 600 1.0625rem var(--body); margin-bottom: 12px; }
+  dd .chips li { font: 400 .9375rem/1 var(--body); color: var(--text); padding: 10px 13px; }
+  @media (max-width: 760px) { dl { grid-template-columns: minmax(0, 1fr); } dd .chips li { padding: 9px 11px; font-size: .875rem; } }
 </style>

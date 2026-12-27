@@ -5,12 +5,17 @@ Every push to `main` makes Vercel rebuild and publish the site in about a minute
 ## Change text, links, numbers, skills
 Edit **`src/data/site.ts`**. Everything on the site comes from that file.
 
+About me is `about`, the achievement cards are `achievements`, and the timeline is `milestones` plus your projects.
+
 ## Replace the resume
 Overwrite **`public/resume.pdf`** and keep the file name.
 
 ## Add a project
-In `src/data/site.ts`, copy a whole project block inside `projects`, then change it. The order in the list is the order on the page. The new project gets its section, drawing, page, sitemap entry and terminal command automatically.
+In `src/data/site.ts`, copy a whole project block inside `projects`, then change it. The order in the list is the order on the page. The new project gets its card, page, drawing, timeline entry, sitemap entry and terminal command automatically.
 
+- `plain` is the one-line description on the home page. Write it so a non-technical recruiter understands it.
+- `highlights` are the three numbers on the home page. `metrics` are the ones on the project's own page.
+- `short` is the note in the timeline.
 - `slug` is the address: `/projects/your-slug`. Use lowercase letters, numbers and dashes.
 - `diagram` is a grid. `at: [column, row]` starts from 0, and `edges` connects boxes by `id`.
 - A project without an interactive demo simply does not show one.

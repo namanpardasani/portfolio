@@ -1,5 +1,4 @@
 import { blast } from './blast-core';
-import { wal } from '../wal';
 // name, layer (0 = tests), slot in layer
 const fns: [string, number, number][] = [
   ['test_checkout', 0, 0], ['test_refund', 0, 1], ['test_search', 0, 2], ['test_login', 0, 3],
@@ -20,7 +19,7 @@ export default function mount(root: HTMLElement) {
     const b = document.createElement('button');
     b.type = 'button';
     b.textContent = name;
-    b.onclick = () => { select(name); wal.set('blast.changed', name); };
+    b.onclick = () => { select(name); };
     if (name.startsWith('test_')) b.classList.add('test');
     btn.set(name, b);
     box.append(b);
@@ -60,6 +59,5 @@ export default function mount(root: HTMLElement) {
   }
   new ResizeObserver(place).observe(stage);
   place();
-  const saved = wal.get<string>('blast.changed');
-  select(saved && btn.has(saved) ? saved : 'roundMoney');
+  select('roundMoney');
 }

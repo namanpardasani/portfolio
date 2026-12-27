@@ -1,35 +1,19 @@
 /**
- * The site plays itself: it scrolls through each chapter and works the demos.
+ * The site plays itself: it scrolls through each chapter.
  * Scrolling, touching the page or pressing Escape hands control back.
  */
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = <T extends HTMLElement>(q: string) => document.querySelector<T>(q);
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
-interface Chapter { name: string; at: string; /** Extra time spent here, in ms. */ hold: number; /** Scroll time in ms. */ go?: number; act?: (live: () => boolean) => Promise<void> }
-const tap = async (q: string, times: number, gap: number, live: () => boolean) => {
-  for (let i = 0; i < times && live(); i++) { $(q)?.click(); await wait(gap); }
-};
-const project = (slug: string, name: string, act: Chapter['act']): Chapter[] => [
-  { name, at: `#${slug}`, hold: 1900 },
-  { name: `${name}, inside`, at: `#${slug} .diagram`, hold: 2600 },
-  { name: `${name}, live`, at: innerWidth > 900 ? `#demo-${slug}` : `#demo-${slug} .stage`, hold: 5200, act },
-];
+interface Chapter { name: string; at: string; /** Time spent here, in ms. */ hold: number }
 const chapters: Chapter[] = [
-  { name: 'Hello', at: '.hero', hold: 2200 },
-  { name: 'What I do', at: '#about', hold: 2800, go: 3600 },
-  ...project('nebuladb', 'NebulaDB', async (live) => { await wait(1500); while (live() && !$('#demo-nebuladb [data-state=leader]')) await wait(100); await tap('#demo-nebuladb [data-kill]', 1, 0, live); }),
-  ...project('zerodrift', 'Zerodrift', async (live) => { await wait(600); await tap('#demo-zerodrift [data-pay]', 9, 260, live); }),
-  ...project('codeatlas', 'CodeAtlas', async (live) => {
-    for (const name of ['hashToken', 'runQuery', 'roundMoney']) { await wait(1200); if (live()) [...document.querySelectorAll<HTMLElement>('#demo-codeatlas .fns button')].find((b) => b.textContent === name)?.click(); }
-  }),
-  ...project('flagforge', 'FlagForge', async (live) => {
-    const r = $<HTMLInputElement>('#demo-flagforge [data-range]')!;
-    for (let i = 0; i <= 90 && live(); i++) { r.value = String(Math.round(20 + 65 * Math.sin((i / 90) * Math.PI))); r.dispatchEvent(new Event('input')); await wait(38); }
-  }),
-  { name: 'Experience', at: '#experience', hold: 2800 },
-  { name: 'Skills', at: '#skills', hold: 2200 },
-  { name: 'Say hello', at: '#contact', hold: 4200 },
+  { name: 'Hello', at: '.hero', hold: 2000 },
+  { name: 'About me', at: '#about', hold: 5000 },
+  ...['codeatlas', 'flagforge', 'zerodrift', 'nebuladb'].map((slug) => ({ name: document.querySelector(`#${slug} h3`)?.textContent ?? slug, at: `#${slug}`, hold: 4200 })),
+  { name: 'Where I have been', at: '#experience', hold: 3400 },
+  { name: 'Skills', at: '#skills', hold: 3200 },
+  { name: 'Contact', at: '#contact', hold: 3600 },
 ];
 
 let run = 0; // changes whenever the tour jumps or stops, so older steps give up
@@ -41,7 +25,7 @@ const target = (c: Chapter) => {
   return Math.min(document.documentElement.scrollHeight - innerHeight, b.height < innerHeight - 120 ? top - (innerHeight - b.height) / 2 : top - 20);
 };
 async function glide(c: Chapter, mine: number) {
-  const from = scrollY, ms = calm ? 0 : c.go ?? 1500;
+  const from = scrollY, ms = calm ? 0 : 1400;
   if (!ms) { scrollTo({ top: target(c), behavior: 'instant' }); return; }
   let t0 = performance.now(), before = t0;
   await new Promise<void>((done) => {
@@ -63,7 +47,6 @@ async function play(from: number) {
     label(c);
     await glide(c, mine);
     if (mine !== run) return;
-    void c.act?.(() => mine === run && !paused);
     let left = c.hold, t = performance.now();
     while (left > 0) {
       await wait(50);

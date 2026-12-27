@@ -1,9 +1,8 @@
 import { bucketFor } from './rollout-core';
-import { wal } from '../wal';
 export default function mount(root: HTMLElement) {
   const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
   const range = $<HTMLInputElement>('[data-range]'), hash = $<HTMLInputElement>('[data-hash]');
-  const s = { pct: 20, hash: true, ...wal.get<{ pct: number; hash: boolean }>('rollout') };
+  const s = { pct: 20, hash: true };
   range.value = String(s.pct);
   hash.checked = s.hash;
   const users = Array.from({ length: 100 }, (_, i) => {
@@ -30,7 +29,6 @@ export default function mount(root: HTMLElement) {
     $('[data-verdict]').textContent = `${on} of 100 users have it. ` + (hash.checked ? 'Nobody loses it as the rollout grows.' : flips ? `${flips} times, someone lost it while the rollout was growing.` : 'Now drag the slider up slowly.');
   }
   range.oninput = () => paint();
-  range.onchange = () => wal.set('rollout', { pct: Number(range.value), hash: hash.checked });
-  hash.onchange = () => { flips = 0; paint(true); wal.set('rollout', { pct: Number(range.value), hash: hash.checked }); };
+  hash.onchange = () => { flips = 0; paint(true); };
   paint(true);
 }

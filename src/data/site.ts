@@ -40,6 +40,12 @@ export interface Project {
   slug: string;
   name: string;
   tagline: string;
+  /** One plain-English sentence, readable without a technical background. Shown first on the home page. */
+  plain: string;
+  /** A few words for the timeline. */
+  short: string;
+  /** Three numbers for the home page, with plain labels. */
+  highlights: Metric[];
   /** One line: what goes wrong without this project. */
   problem: string;
   date: string;
@@ -53,9 +59,9 @@ export interface Project {
 
 export const site = {
   url: 'https://namanpardasani.vercel.app',
-  title: 'Naman Pardasani — Software Engineer | Backend & Distributed Systems',
+  title: 'Naman Pardasani | Software Engineer · B.Tech CSE, Manipal University Jaipur',
   description:
-    'Naman Pardasani is a Computer Science student at Manipal University Jaipur (MUJ) building backend and distributed systems: databases, payments, developer tools and AI. Open to SDE internships.',
+    'Portfolio of Naman Pardasani, a B.Tech Computer Science student at Manipal University Jaipur who builds full-stack apps, AI tools and reliable backend systems. Open to software engineering internships and opportunities.',
   /** Paste the code from Google Search Console here (only the content value). */
   googleVerification: '',
   source: 'https://github.com/namanpardasani/portfolio',
@@ -65,15 +71,18 @@ export const profile = {
   firstName: 'Naman',
   lastName: 'Pardasani',
   greeting: "Hey, I'm",
-  tagline: "I build systems that don't lose data.",
-  role: 'Backend and distributed systems. Third-year Computer Science student at Manipal University Jaipur, learning by building.',
-  availability: 'Open to SDE internships',
-  location: 'Jaipur, IN',
+  tagline: 'I build software that works — and keeps working.',
+  role: 'B.Tech Computer Science student at Manipal University Jaipur (CGPA 9.0). I build full-stack apps, AI tools and reliable backend systems, and I love learning how things work under the hood.',
+  availability: 'Open to software engineering internships & opportunities',
+  location: 'Jaipur, India',
   timeZone: 'Asia/Kolkata',
   timeZoneLabel: 'IST',
   email: 'pardasaninaman@gmail.com',
   resume: '/resume.pdf',
 };
+
+/** Every email link opens Gmail in a new tab, because mailto: does nothing on a laptop without a mail app. */
+export const gmail = `https://mail.google.com/mail/?view=cm&fs=1&to=${profile.email}`;
 
 export const links = {
   github: 'https://github.com/namanpardasani',
@@ -82,170 +91,48 @@ export const links = {
 };
 
 export const nav = [
-  { label: 'Projects', href: '/#projects' },
   { label: 'About', href: '/#about' },
+  { label: 'Projects', href: '/#projects' },
+  { label: 'Skills', href: '/#skills' },
   { label: 'Contact', href: '/#contact' },
 ];
 
+/** About me, one paragraph per line. */
 export const about = [
-  'I like knowing what happens underneath. When a database says “saved”, I want to know which bytes reached the disk, and what happens if the power goes a millisecond later.',
-  'So I build the thing, then I try to break it. I kill processes at random moments, cut networks, send the same payment twice, and read what survived.',
-  'I am a third-year student, still learning, and I write down where my systems lose as well as where they win.',
+  "I'm a third-year Computer Science student at Manipal University Jaipur. I like building things people can actually use, and I can't help wondering what goes on underneath them. That's how I ended up making a tool that explains codebases, a feature flag platform, a payments backend and a database of my own.",
+  'I learn by building the real thing, then testing it hard until something breaks. Working out why it broke, and fixing it properly, is the part I enjoy most.',
+  "I'm looking for software engineering internships and opportunities. Web, backend, AI or something new to me, I'm happy anywhere I can learn from good people and ship work that matters.",
 ];
 
 export const education = {
   school: 'Manipal University Jaipur',
-  degree: 'B.Tech in Computer Science and Engineering',
-  period: 'Oct 2024 – Jun 2028',
+  degree: 'B.Tech CSE',
+  period: '2024–2028',
   cgpa: '9.00',
 };
 
-export const experience = [
-  {
-    role: 'Software Development Intern',
-    company: 'DRDO (DRDE Gwalior)',
-    period: 'July 2025',
-    points: [
-      'Built a Medicine Management System in Java Swing and MySQL that automated patient registration, inventory, billing and pharmacy workflows.',
-      'Added automatic stock updates and printable sales and stock reports with JDBC, replacing manual record keeping.',
-    ],
-  },
+export const experience = { role: 'Software Development Intern', company: 'DRDO', period: 'July 2025' };
+
+/** The timeline. Projects are added to it by date. `when` is a month and a year. */
+export const milestones = [
+  { when: 'October 2024', what: 'Started my B.Tech', note: 'Computer Science at Manipal University Jaipur' },
+  { when: 'July 2025', what: 'Interned at DRDO', note: 'Built a medicine management system in Java and MySQL that replaced manual records' },
+  { when: 'June 2028', what: 'Expected graduation', note: 'B.Tech in Computer Science and Engineering', ahead: true },
 ];
 
 /** Shown in this order, numbered 01, 02, 03… */
 export const projects: Project[] = [
   {
-    slug: 'nebuladb',
-    name: 'NebulaDB',
-    tagline: 'Crash-safe, Redis-compatible database built from scratch in Go',
-    problem: 'A database says “saved”, then the process dies. Is your write still there?',
-    date: 'December 2026',
-    built: [
-      'An LSM-tree storage engine using the Go standard library: write-ahead log with group commit, skip-list memtable, SSTables, Bloom filters, compaction and MANIFEST-based crash recovery. It speaks the Redis protocol (RESP).',
-      'Leader/follower replication and a Raft consensus cluster, tested with a deterministic simulator across 1,000 seeds.',
-      '12 fuzz targets and 500 bit-flip corruption tests. Testing found 7 real bugs, all fixed with regression tests.',
-      'Benchmarks against Redis, Pebble and BadgerDB, including where it loses.',
-    ],
-    metrics: [
-      { value: '3,000', label: 'random kill -9 crashes, 0 acknowledged writes lost' },
-      { value: '0 of 1,341', label: 'acknowledged writes lost across 4 Raft leader kills' },
-      { value: '~10x', label: 'durable write throughput from group commit (405 to 3,948 ops/s)' },
-      { value: '4.58M', label: 'acknowledged operations checked during those crashes' },
-    ],
-    tech: ['Go', 'LSM-tree', 'WAL', 'Raft', 'RESP', 'Fuzzing'],
-    links: { github: 'https://github.com/namanpardasani/nebulaDB' },
-    diagram: {
-      cols: 6, rows: 2,
-      caption: 'A write is acknowledged only after the log is on disk. Everything after that can be rebuilt.',
-      nodes: [
-        { id: 'client', label: 'redis-cli', sub: 'any Redis client', at: [0, 0] },
-        { id: 'resp', label: 'RESP server', sub: 'parse, pipeline', at: [1, 0] },
-        { id: 'wal', label: 'WAL', sub: 'group commit + fsync', at: [2, 0], key: true },
-        { id: 'mem', label: 'Memtable', sub: 'skip list', at: [3, 0] },
-        { id: 'l0', label: 'L0 SSTables', sub: 'newest first', at: [4, 0] },
-        { id: 'l1', label: 'L1 and below', sub: 'after compaction', at: [5, 0] },
-        { id: 'f1', label: 'Raft follower', at: [0, 1] },
-        { id: 'raft', label: 'Raft leader', sub: 'commit by majority', at: [1, 1], key: true },
-        { id: 'f2', label: 'Raft follower', at: [2, 1] },
-        { id: 'bloom', label: 'Bloom filters', sub: 'skip absent keys', at: [4, 1] },
-        { id: 'man', label: 'MANIFEST', sub: 'atomic file set', at: [5, 1] },
-      ],
-      edges: [['client', 'resp'], ['resp', 'wal'], ['wal', 'mem'], ['mem', 'l0'], ['l0', 'l1'], ['resp', 'raft'], ['raft', 'f1'], ['raft', 'f2'], ['bloom', 'l0'], ['l1', 'man']],
-    },
-    study: {
-      summary: 'NebulaDB is a key-value database you can point redis-cli at. Every layer under the socket is written from scratch: protocol parser, write-ahead log, memtable, table format, Bloom filters, block cache, compaction, recovery, replication and Raft. I built it to understand what a database is really promising when it says OK.',
-      decisions: [
-        { title: 'One fsync for many writers', body: 'An fsync costs about 2.4 ms on my machine, so one per write caps throughput. The first writer to arrive leads: it drains the queue, writes the whole group and syncs once. Durable writes went from 405 to 3,948 per second.' },
-        { title: 'Refuse to start rather than guess', body: 'A bad record at the very end of the log is a torn write and is cut off. A bad record with valid data after it means real damage, so the database refuses to open instead of silently dropping data.' },
-        { title: 'After a failed fsync, stop writing', body: 'Retrying an fsync can report success without the data being on disk. The log refuses further writes until a restart.' },
-        { title: 'Files change as a set', body: 'Flushes and compactions record which files are live in a MANIFEST. A crash halfway leaves either the old set or the new one, never a mix.' },
-      ],
-      testing: [
-        '3,000 kill and restart cycles of the real server binary with 8 concurrent writers. After each restart, every key is checked against a model of what was acknowledged.',
-        'A fault-injecting filesystem that tears writes, fails fsync, fills the disk and flips bits. Of 500 random bit flips, 181 were refused at open, 319 were caught on read, and none produced a wrong answer.',
-        'A deterministic Raft simulator with partitions, loss, delay and crashes, passing 1,000 seeds, plus three real processes with the leader killed.',
-        '12 fuzz targets across the protocol, log, table, manifest and filter formats.',
-      ],
-      bugs: [
-        { title: 'An acknowledged write vanished after a flush', symptom: 'After a simulated power loss, one key came back with an older value.', cause: 'The memtable could be swapped in the middle of a commit group. Later writes in that group sat in a log segment that was then deleted.', fix: 'Swap only between groups, and refuse to seal a memtable unless its last sequence number matches the log. A test puts the bug back and catches 339 violations.' },
-        { title: 'A Raft leader stuck sending the same batch', symptom: 'After a healed partition, one follower stayed a single entry behind for 3,000 ticks while messages piled up.', cause: 'After a rejection the leader stepped back too far, and a successful reply that changed nothing never moved it forward again.', fix: 'Every success now repairs the next index. Only the simulator found this, on seed 19, because it needs reordered messages.' },
-        { title: 'A failed sync deleted a file still in use', symptom: 'The database refused to start: a live table was missing.', cause: 'A failed MANIFEST fsync was treated as “did not happen”, so the new table was deleted. The record had in fact been written.', fix: 'A failure with an unknown outcome is now its own case: keep the files and let the next startup decide.' },
-      ],
-      limits: [
-        'It covers strings, expiry, scans and counters, not all of Redis: no lists, hashes, sets or transactions.',
-        'Redis is faster on most write workloads: 4,797 against 3,948 durable writes per second, and 48,010 against 5,586 for 16 KB values.',
-        'Raft mode has fixed membership and no log compaction yet, and I have not benchmarked it.',
-        'Power loss is simulated by the test filesystem, not by pulling a real plug.',
-      ],
-    },
-  },
-  {
-    slug: 'zerodrift',
-    name: 'Zerodrift',
-    tagline: 'Payments backend that stays correct under failure',
-    problem: 'The network drops, the customer taps Pay again. Who gets charged twice?',
-    date: 'November 2026',
-    built: [
-      'A double-entry ledger with idempotent payment APIs.',
-      'Saga orchestration with the transactional outbox pattern, HMAC-signed webhooks and reconciliation.',
-      'Kubernetes (kind) and Helm deployment with Prometheus, Grafana, OpenTelemetry and Jaeger.',
-      'A chaos harness with Toxiproxy and 200 virtual users. It found 2 real bugs, both fixed.',
-    ],
-    metrics: [
-      { value: '60,000', label: 'operations across 6 chaos runs, no double charges' },
-      { value: '167', label: 'faults injected, money conserved to the paisa' },
-      { value: '54 / 54', label: 'invariant checks passed' },
-      { value: '361', label: 'automated tests' },
-    ],
-    tech: ['NestJS', 'TypeScript', 'Kysely', 'PostgreSQL', 'Redis', 'Kafka', 'Kubernetes', 'Helm', 'OpenTelemetry'],
-    links: { github: 'https://github.com/namanpardasani/zerodrift' },
-    diagram: {
-      cols: 6, rows: 3,
-      caption: 'Every arrow can be repeated safely. A timeout is treated as an unknown outcome, never as a failure.',
-      nodes: [
-        { id: 'client', label: 'Checkout', sub: 'may retry at any time', at: [0, 0] },
-        { id: 'api', label: 'Payments API', sub: 'idempotency key', at: [1, 0], key: true },
-        { id: 'outbox', label: 'Outbox', sub: 'same DB transaction', at: [2, 0] },
-        { id: 'kafka', label: 'Kafka', sub: 'at least once', at: [3, 0] },
-        { id: 'hook', label: 'Webhooks', sub: 'HMAC signed, retried', at: [4, 0] },
-        { id: 'merchant', label: 'Merchant', sub: 'verifies signature', at: [5, 0] },
-        { id: 'bank', label: 'Mock bank', sub: 'allowed to lie', at: [0, 1] },
-        { id: 'saga', label: 'Saga', sub: 'hold, charge, capture', at: [1, 1] },
-        { id: 'ledger', label: 'Ledger', sub: 'debits = credits', at: [2, 1], key: true },
-        { id: 'recon', label: 'Reconciliation', sub: 'books against bank', at: [2, 2] },
-      ],
-      edges: [['client', 'api'], ['api', 'outbox'], ['outbox', 'kafka'], ['kafka', 'hook'], ['hook', 'merchant'], ['api', 'saga'], ['saga', 'bank'], ['saga', 'ledger'], ['ledger', 'outbox'], ['ledger', 'recon'], ['bank', 'recon']],
-    },
-    study: {
-      summary: 'Zerodrift is a payments and wallet backend with four services, a double-entry ledger and a mock bank that misbehaves on purpose. The interesting part is the proof: a harness that kills pods, pauses Kafka and repeats requests, then asks the databases whether a single paisa went missing.',
-      decisions: [
-        { title: 'The database enforces the money rules too', body: 'Amounts are integers. Journal entries cannot be edited or deleted. A deferred constraint makes PostgreSQL itself refuse to commit a transaction whose debits and credits differ, whichever code path wrote it.' },
-        { title: 'A timeout is not a failure', body: 'If the bank does not answer, the money may or may not have moved. The payment stays in processing with the funds held, and a recovery job asks the bank again with the same reference.' },
-        { title: 'Duplicates wait at a unique index', body: 'The idempotency key is claimed inside the payment transaction. A simultaneous duplicate blocks until the first one finishes, then receives the same stored response.' },
-        { title: 'Events are written with the change', body: 'The outbox row commits in the same transaction as the payment, so an event cannot be lost or invented. Consumers remember what they have handled.' },
-      ],
-      testing: [
-        'Six chaos runs of 10,000 operations each with 200 virtual users on a local Kubernetes cluster, with 167 faults: 101 pod kills plus Kafka pauses, bank faults and network partitions.',
-        'Nine invariants checked after every run, from “the sum of all balances is zero” to “one capture per payment”. All 54 checks passed.',
-        '6,041 duplicate requests sent on purpose, with no double charge.',
-        '361 automated tests, using real PostgreSQL, Kafka and Redis in containers.',
-      ],
-      bugs: [
-        { title: 'The ledger deadlocked its own connection pool', symptom: 'In the first chaos run both ledger pods stopped answering, with 27 sessions idle in a transaction.', cause: 'Capturing a hold asked the pool for a second connection while still holding the first. Under load, everyone held one and waited for another.', fix: 'Use the open transaction for that query, and time out when waiting for a connection. The new test runs 30 captures through a pool of 3.' },
-        { title: 'Kafka forgot everything on restart', symptom: '439 successful payments had no webhook event, yet consumer lag was zero.', cause: 'The image kept its data in a temporary folder. The persistent volume was mounted, but unused.', fix: 'Point Kafka at the volume. After that, nine Kafka pauses across six runs lost nothing.' },
-      ],
-      limits: [
-        'The bank is a mock, and nothing here moves real money.',
-        'The chaos runs used one Kubernetes node, one PostgreSQL instance and one Kafka broker, so losing a whole machine is not covered.',
-        'Throughput was about 46 operations per second on a busy laptop. That number describes the laptop, not the design.',
-        'One run took 759 seconds to settle because webhook consumption stalled. It has not happened again, and I still do not know why.',
-      ],
-    },
-  },
-  {
     slug: 'codeatlas',
     name: 'CodeAtlas',
     tagline: 'AI code intelligence that predicts what a code change will break',
+    short: 'An AI tool for understanding code',
+    plain: 'Ask questions about any codebase in plain English, and see what a code change might break.',
+    highlights: [
+      { value: '477', label: 'real bug-causing commits tested, from 5 open-source projects' },
+      { value: '70%', label: 'of 201 test cases: it picked the right test to run' },
+      { value: '929', label: 'automated tests' },
+    ],
     problem: 'You changed one function. Which of the other thousand just broke?',
     date: 'October 2026',
     built: [
@@ -314,6 +201,13 @@ export const projects: Project[] = [
     slug: 'flagforge',
     name: 'FlagForge',
     tagline: 'Feature flag & experimentation platform',
+    short: 'A feature flag platform',
+    plain: 'Turn app features on or off for some users without redeploying.',
+    highlights: [
+      { value: '1,000', label: 'requests per second handled in a load test on one laptop' },
+      { value: '25 ms', label: 'response time for 95% of requests at that load' },
+      { value: '99.9%', label: 'less database work once I added caching (3,000 operations down to 3)' },
+    ],
     problem: 'You want to ship to 10% of users, and be able to take it back in a second.',
     date: 'October 2026',
     built: [
@@ -372,22 +266,165 @@ export const projects: Project[] = [
       ],
     },
   },
+  {
+    slug: 'zerodrift',
+    name: 'Zerodrift',
+    tagline: 'Payments backend that stays correct under failure',
+    short: 'A payments backend',
+    plain: 'A payments system that never charges twice or loses money, even when things crash.',
+    highlights: [
+      { value: '60,000', label: 'test operations while things were breaking, with no double charges' },
+      { value: '167', label: 'failures caused on purpose, with every paisa accounted for' },
+      { value: '361', label: 'automated tests' },
+    ],
+    problem: 'The network drops, the customer taps Pay again. Who gets charged twice?',
+    date: 'November 2026',
+    built: [
+      'A double-entry ledger with idempotent payment APIs.',
+      'Saga orchestration with the transactional outbox pattern, HMAC-signed webhooks and reconciliation.',
+      'Kubernetes (kind) and Helm deployment with Prometheus, Grafana, OpenTelemetry and Jaeger.',
+      'A chaos harness with Toxiproxy and 200 virtual users. It found 2 real bugs, both fixed.',
+    ],
+    metrics: [
+      { value: '60,000', label: 'operations across 6 chaos runs, no double charges' },
+      { value: '167', label: 'faults injected, money conserved to the paisa' },
+      { value: '54 / 54', label: 'invariant checks passed' },
+      { value: '361', label: 'automated tests' },
+    ],
+    tech: ['NestJS', 'TypeScript', 'Kysely', 'PostgreSQL', 'Redis', 'Kafka', 'Kubernetes', 'Helm', 'OpenTelemetry'],
+    links: { github: 'https://github.com/namanpardasani/zerodrift' },
+    diagram: {
+      cols: 6, rows: 3,
+      caption: 'Every arrow can be repeated safely. A timeout is treated as an unknown outcome, never as a failure.',
+      nodes: [
+        { id: 'client', label: 'Checkout', sub: 'may retry at any time', at: [0, 0] },
+        { id: 'api', label: 'Payments API', sub: 'idempotency key', at: [1, 0], key: true },
+        { id: 'outbox', label: 'Outbox', sub: 'same DB transaction', at: [2, 0] },
+        { id: 'kafka', label: 'Kafka', sub: 'at least once', at: [3, 0] },
+        { id: 'hook', label: 'Webhooks', sub: 'HMAC signed, retried', at: [4, 0] },
+        { id: 'merchant', label: 'Merchant', sub: 'verifies signature', at: [5, 0] },
+        { id: 'bank', label: 'Mock bank', sub: 'allowed to lie', at: [0, 1] },
+        { id: 'saga', label: 'Saga', sub: 'hold, charge, capture', at: [1, 1] },
+        { id: 'ledger', label: 'Ledger', sub: 'debits = credits', at: [2, 1], key: true },
+        { id: 'recon', label: 'Reconciliation', sub: 'books against bank', at: [2, 2] },
+      ],
+      edges: [['client', 'api'], ['api', 'outbox'], ['outbox', 'kafka'], ['kafka', 'hook'], ['hook', 'merchant'], ['api', 'saga'], ['saga', 'bank'], ['saga', 'ledger'], ['ledger', 'outbox'], ['ledger', 'recon'], ['bank', 'recon']],
+    },
+    study: {
+      summary: 'Zerodrift is a payments and wallet backend with four services, a double-entry ledger and a mock bank that misbehaves on purpose. The interesting part is the proof: a harness that kills pods, pauses Kafka and repeats requests, then asks the databases whether a single paisa went missing.',
+      decisions: [
+        { title: 'The database enforces the money rules too', body: 'Amounts are integers. Journal entries cannot be edited or deleted. A deferred constraint makes PostgreSQL itself refuse to commit a transaction whose debits and credits differ, whichever code path wrote it.' },
+        { title: 'A timeout is not a failure', body: 'If the bank does not answer, the money may or may not have moved. The payment stays in processing with the funds held, and a recovery job asks the bank again with the same reference.' },
+        { title: 'Duplicates wait at a unique index', body: 'The idempotency key is claimed inside the payment transaction. A simultaneous duplicate blocks until the first one finishes, then receives the same stored response.' },
+        { title: 'Events are written with the change', body: 'The outbox row commits in the same transaction as the payment, so an event cannot be lost or invented. Consumers remember what they have handled.' },
+      ],
+      testing: [
+        'Six chaos runs of 10,000 operations each with 200 virtual users on a local Kubernetes cluster, with 167 faults: 101 pod kills plus Kafka pauses, bank faults and network partitions.',
+        'Nine invariants checked after every run, from “the sum of all balances is zero” to “one capture per payment”. All 54 checks passed.',
+        '6,041 duplicate requests sent on purpose, with no double charge.',
+        '361 automated tests, using real PostgreSQL, Kafka and Redis in containers.',
+      ],
+      bugs: [
+        { title: 'The ledger deadlocked its own connection pool', symptom: 'In the first chaos run both ledger pods stopped answering, with 27 sessions idle in a transaction.', cause: 'Capturing a hold asked the pool for a second connection while still holding the first. Under load, everyone held one and waited for another.', fix: 'Use the open transaction for that query, and time out when waiting for a connection. The new test runs 30 captures through a pool of 3.' },
+        { title: 'Kafka forgot everything on restart', symptom: '439 successful payments had no webhook event, yet consumer lag was zero.', cause: 'The image kept its data in a temporary folder. The persistent volume was mounted, but unused.', fix: 'Point Kafka at the volume. After that, nine Kafka pauses across six runs lost nothing.' },
+      ],
+      limits: [
+        'The bank is a mock, and nothing here moves real money.',
+        'The chaos runs used one Kubernetes node, one PostgreSQL instance and one Kafka broker, so losing a whole machine is not covered.',
+        'Throughput was about 46 operations per second on a busy laptop. That number describes the laptop, not the design.',
+        'One run took 759 seconds to settle because webhook consumption stalled. It has not happened again, and I still do not know why.',
+      ],
+    },
+  },
+  {
+    slug: 'nebuladb',
+    name: 'NebulaDB',
+    tagline: 'Crash-safe, Redis-compatible database built from scratch in Go',
+    short: 'A database written from scratch in Go',
+    plain: 'My own database, built from scratch, that survives crashes without losing data.',
+    highlights: [
+      { value: '3,000', label: 'forced crashes, with no confirmed write lost' },
+      { value: '~10x', label: 'faster saves after I batched them together' },
+      { value: '4.58M', label: 'operations checked across those crashes' },
+    ],
+    problem: 'A database says “saved”, then the process dies. Is your write still there?',
+    date: 'December 2026',
+    built: [
+      'An LSM-tree storage engine using the Go standard library: write-ahead log with group commit, skip-list memtable, SSTables, Bloom filters, compaction and MANIFEST-based crash recovery. It speaks the Redis protocol (RESP).',
+      'Leader/follower replication and a Raft consensus cluster, tested with a deterministic simulator across 1,000 seeds.',
+      '12 fuzz targets and 500 bit-flip corruption tests. Testing found 7 real bugs, all fixed with regression tests.',
+      'Benchmarks against Redis, Pebble and BadgerDB, including where it loses.',
+    ],
+    metrics: [
+      { value: '3,000', label: 'random kill -9 crashes, 0 acknowledged writes lost' },
+      { value: '0 of 1,341', label: 'acknowledged writes lost across 4 Raft leader kills' },
+      { value: '~10x', label: 'durable write throughput from group commit (405 to 3,948 ops/s)' },
+      { value: '4.58M', label: 'acknowledged operations checked during those crashes' },
+    ],
+    tech: ['Go', 'LSM-tree', 'WAL', 'Raft', 'RESP', 'Fuzzing'],
+    links: { github: 'https://github.com/namanpardasani/nebulaDB' },
+    diagram: {
+      cols: 6, rows: 2,
+      caption: 'A write is acknowledged only after the log is on disk. Everything after that can be rebuilt.',
+      nodes: [
+        { id: 'client', label: 'redis-cli', sub: 'any Redis client', at: [0, 0] },
+        { id: 'resp', label: 'RESP server', sub: 'parse, pipeline', at: [1, 0] },
+        { id: 'wal', label: 'WAL', sub: 'group commit + fsync', at: [2, 0], key: true },
+        { id: 'mem', label: 'Memtable', sub: 'skip list', at: [3, 0] },
+        { id: 'l0', label: 'L0 SSTables', sub: 'newest first', at: [4, 0] },
+        { id: 'l1', label: 'L1 and below', sub: 'after compaction', at: [5, 0] },
+        { id: 'f1', label: 'Raft follower', at: [0, 1] },
+        { id: 'raft', label: 'Raft leader', sub: 'commit by majority', at: [1, 1], key: true },
+        { id: 'f2', label: 'Raft follower', at: [2, 1] },
+        { id: 'bloom', label: 'Bloom filters', sub: 'skip absent keys', at: [4, 1] },
+        { id: 'man', label: 'MANIFEST', sub: 'atomic file set', at: [5, 1] },
+      ],
+      edges: [['client', 'resp'], ['resp', 'wal'], ['wal', 'mem'], ['mem', 'l0'], ['l0', 'l1'], ['resp', 'raft'], ['raft', 'f1'], ['raft', 'f2'], ['bloom', 'l0'], ['l1', 'man']],
+    },
+    study: {
+      summary: 'NebulaDB is a key-value database you can point redis-cli at. Every layer under the socket is written from scratch: protocol parser, write-ahead log, memtable, table format, Bloom filters, block cache, compaction, recovery, replication and Raft. I built it to understand what a database is really promising when it says OK.',
+      decisions: [
+        { title: 'One fsync for many writers', body: 'An fsync costs about 2.4 ms on my machine, so one per write caps throughput. The first writer to arrive leads: it drains the queue, writes the whole group and syncs once. Durable writes went from 405 to 3,948 per second.' },
+        { title: 'Refuse to start rather than guess', body: 'A bad record at the very end of the log is a torn write and is cut off. A bad record with valid data after it means real damage, so the database refuses to open instead of silently dropping data.' },
+        { title: 'After a failed fsync, stop writing', body: 'Retrying an fsync can report success without the data being on disk. The log refuses further writes until a restart.' },
+        { title: 'Files change as a set', body: 'Flushes and compactions record which files are live in a MANIFEST. A crash halfway leaves either the old set or the new one, never a mix.' },
+      ],
+      testing: [
+        '3,000 kill and restart cycles of the real server binary with 8 concurrent writers. After each restart, every key is checked against a model of what was acknowledged.',
+        'A fault-injecting filesystem that tears writes, fails fsync, fills the disk and flips bits. Of 500 random bit flips, 181 were refused at open, 319 were caught on read, and none produced a wrong answer.',
+        'A deterministic Raft simulator with partitions, loss, delay and crashes, passing 1,000 seeds, plus three real processes with the leader killed.',
+        '12 fuzz targets across the protocol, log, table, manifest and filter formats.',
+      ],
+      bugs: [
+        { title: 'An acknowledged write vanished after a flush', symptom: 'After a simulated power loss, one key came back with an older value.', cause: 'The memtable could be swapped in the middle of a commit group. Later writes in that group sat in a log segment that was then deleted.', fix: 'Swap only between groups, and refuse to seal a memtable unless its last sequence number matches the log. A test puts the bug back and catches 339 violations.' },
+        { title: 'A Raft leader stuck sending the same batch', symptom: 'After a healed partition, one follower stayed a single entry behind for 3,000 ticks while messages piled up.', cause: 'After a rejection the leader stepped back too far, and a successful reply that changed nothing never moved it forward again.', fix: 'Every success now repairs the next index. Only the simulator found this, on seed 19, because it needs reordered messages.' },
+        { title: 'A failed sync deleted a file still in use', symptom: 'The database refused to start: a live table was missing.', cause: 'A failed MANIFEST fsync was treated as “did not happen”, so the new table was deleted. The record had in fact been written.', fix: 'A failure with an unknown outcome is now its own case: keep the files and let the next startup decide.' },
+      ],
+      limits: [
+        'It covers strings, expiry, scans and counters, not all of Redis: no lists, hashes, sets or transactions.',
+        'Redis is faster on most write workloads: 4,797 against 3,948 durable writes per second, and 48,010 against 5,586 for 16 KB values.',
+        'Raft mode has fixed membership and no log compaction yet, and I have not benchmarked it.',
+        'Power loss is simulated by the test filesystem, not by pulling a real plug.',
+      ],
+    },
+  },
 ];
 
+/** Group name, then what is in it. */
 export const skills: Record<string, string[]> = {
-  languages: ['TypeScript', 'JavaScript', 'Go', 'Python', 'Java', 'C', 'SQL'],
-  backend: ['Node.js', 'Express', 'NestJS', 'FastAPI', 'REST APIs', 'JWT/OAuth'],
-  data: ['PostgreSQL', 'Redis', 'MySQL', 'MongoDB', 'pgvector', 'Prisma'],
-  systems_and_ai: ['Kafka', 'Raft', 'Microservices', 'Event-driven architecture', 'RAG', 'Vector search', 'MCP'],
-  devops_and_testing: ['Docker', 'Kubernetes', 'Helm', 'GitHub Actions', 'Prometheus', 'Grafana', 'Playwright', 'k6', 'Git', 'Linux'],
-  frontend: ['React', 'Next.js', 'Tailwind CSS'],
+  Languages: ['TypeScript', 'JavaScript', 'Python', 'Java', 'Go', 'C', 'SQL'],
+  Frontend: ['React', 'Next.js', 'Tailwind CSS'],
+  Backend: ['Node.js', 'Express', 'NestJS', 'FastAPI', 'REST APIs', 'JWT/OAuth', 'Kafka', 'Microservices', 'Event-driven architecture', 'Raft'],
+  Databases: ['PostgreSQL', 'MySQL', 'MongoDB', 'Redis', 'Prisma', 'pgvector'],
+  AI: ['RAG', 'Vector search', 'MCP'],
+  'DevOps & Testing': ['Docker', 'Kubernetes', 'Helm', 'GitHub Actions', 'Prometheus', 'Grafana', 'Playwright', 'k6', 'Git', 'Linux'],
 };
 
 export const achievements = [
-  "Dean's List, two consecutive semesters",
-  'NPTEL Elite: Data Structures and Algorithms',
-  'NPTEL Elite: Design and Analysis of Algorithms',
-  'Red Hat System Administration I & II (RH124, RH134)',
-  'Junior Coordinator, IEEE Student Branch MUJ',
-  'Junior Working Team Member, Randomize MUJ and Marksoc MUJ',
+  { title: "Dean's List", note: 'Two consecutive semesters' },
+  { title: 'NPTEL Elite in DSA', note: 'Data Structures and Algorithms' },
+  { title: 'NPTEL Elite in DAA', note: 'Design and Analysis of Algorithms' },
+  { title: 'Red Hat RH124 & RH134', note: 'System Administration I and II' },
+  { title: 'Junior Coordinator', note: 'IEEE Student Branch MUJ' },
+  { title: 'Randomize MUJ & Marksoc MUJ', note: 'Junior Working Team Member' },
 ];

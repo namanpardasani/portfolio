@@ -2,15 +2,23 @@
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
 import About from '../components/About.astro';
-import CaseStudy from '../components/CaseStudy.astro';
+import ProjectCard from '../components/ProjectCard.astro';
 import Background from '../components/Background.astro';
 import Contact from '../components/Contact.astro';
 import { projects } from '../data/site';
 ---
-<Base greet tour>
+<Base home>
   <Hero />
   <About />
-  <div id="projects">{projects.map((p, i) => <CaseStudy project={p} index={i} />)}</div>
+  <section id="projects" class="wrap lit">
+    <h2 data-lines>Things <span class="hot">I've built</span></h2>
+    <div class="cards">{projects.map((p, i) => <ProjectCard project={p} index={i} />)}</div>
+  </section>
   <Background />
   <Contact />
 </Base>
+<style>
+  section { --lamp: radial-gradient(50% 700px at 90% 24%, rgb(190 84 26 / .3), transparent 100%), radial-gradient(50% 700px at 8% 76%, rgb(190 84 26 / .26), transparent 100%); padding-block: clamp(60px, 6.4vw, 104px); }
+  h2 { margin-bottom: clamp(32px, 3.6vw, 56px); }
+  .cards { display: grid; gap: clamp(20px, 2.4vw, 36px); }
+</style>
