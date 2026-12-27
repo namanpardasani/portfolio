@@ -53,6 +53,8 @@ export interface Project {
   metrics: Metric[];
   tech: string[];
   links: { github: string; demo?: string; demoNote?: string };
+  /** Describes the project's picture: src/assets/shots/<slug>.webp */
+  shot: { alt: string };
   diagram: Diagram;
   study: Study;
 }
@@ -71,7 +73,7 @@ export const profile = {
   firstName: 'Naman',
   lastName: 'Pardasani',
   greeting: "Hey, I'm",
-  tagline: 'I build software that works — and keeps working.',
+  tagline: 'I build software that works, and keeps working.',
   role: 'B.Tech Computer Science student at Manipal University Jaipur (CGPA 9.0). I build full-stack apps, AI tools and reliable backend systems, and I love learning how things work under the hood.',
   availability: 'Open to software engineering & AI internships',
   location: 'Jaipur, India',
@@ -152,6 +154,7 @@ export const projects: Project[] = [
       demo: 'https://codeatlas-demo.onrender.com',
       demoNote: 'Free hosting: may take a moment to wake up',
     },
+    shot: { alt: 'CodeAtlas drawing the import map of the psf/requests repository, with an import cycle marked in red' },
     diagram: {
       cols: 5, rows: 3,
       caption: 'Two signals meet in the ranking: who calls this code, and what has changed with it before.',
@@ -226,6 +229,7 @@ export const projects: Project[] = [
       github: 'https://github.com/namanpardasani/flagforge',
       demo: 'https://flagforge-khaki.vercel.app/',
     },
+    shot: { alt: 'FlagForge front page: a grid of dots, each one a user, with 20 percent of them lit by a rollout' },
     diagram: {
       cols: 5, rows: 2,
       caption: 'The stream is a doorbell. It says a new version exists, and the SDK fetches it, so a lost event cannot corrupt anything.',
@@ -292,6 +296,7 @@ export const projects: Project[] = [
     ],
     tech: ['NestJS', 'TypeScript', 'Kysely', 'PostgreSQL', 'Redis', 'Kafka', 'Kubernetes', 'Helm', 'OpenTelemetry'],
     links: { github: 'https://github.com/namanpardasani/zerodrift' },
+    shot: { alt: 'Zerodrift front page: a ledger machine with its drift needle on zero, printing a receipt' },
     diagram: {
       cols: 6, rows: 3,
       caption: 'Every arrow can be repeated safely. A timeout is treated as an unknown outcome, never as a failure.',
@@ -362,6 +367,7 @@ export const projects: Project[] = [
     ],
     tech: ['Go', 'LSM-tree', 'WAL', 'Raft', 'RESP', 'Fuzzing'],
     links: { github: 'https://github.com/namanpardasani/nebulaDB' },
+    shot: { alt: 'NebulaDB Inspector showing incoming writes, the layers of the LSM tree and engine activity' },
     diagram: {
       cols: 6, rows: 2,
       caption: 'A write is acknowledged only after the log is on disk. Everything after that can be rebuilt.',
@@ -421,9 +427,9 @@ export const skills: Record<string, string[]> = {
 
 export const achievements = [
   { title: "Dean's List", note: 'Two consecutive semesters' },
-  { title: 'NPTEL Elite in DSA', note: 'Data Structures and Algorithms' },
-  { title: 'NPTEL Elite in DAA', note: 'Design and Analysis of Algorithms' },
+  { title: 'NPTEL Elite certificates', note: 'Data Structures and Algorithms, Design and Analysis of Algorithms' },
   { title: 'Red Hat RH124 & RH134', note: 'System Administration I and II' },
+  { title: '100+ problems on LeetCode', note: 'And more coming' },
   { title: 'Junior Coordinator', note: 'IEEE Student Branch MUJ' },
   { title: 'Randomize MUJ & Marksoc MUJ', note: 'Junior Working Team Member' },
 ];

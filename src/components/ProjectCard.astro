@@ -1,5 +1,6 @@
 ---
 import type { Project } from '../data/site';
+import Shot from './Shot.astro';
 interface Props { project: Project; index: number }
 const { project: p, index } = Astro.props;
 const page = `/projects/${p.slug}`;
@@ -11,6 +12,7 @@ const page = `/projects/${p.slug}`;
     <p class="plain">{p.plain}</p>
     <ul class="chips" aria-label="Built with">{p.tech.map((t) => <li>{t}</li>)}</ul>
   </div>
+  <a class="shot" href={p.links.demo ?? page} target={p.links.demo && '_blank'} rel={p.links.demo && 'noopener'} tabindex="-1" aria-hidden="true"><Shot project={p} sizes="(max-width: 900px) 88vw, 44vw" /></a>
   <dl>{p.highlights.map((m) => <div><dt>{m.label}</dt><dd data-count>{m.value}</dd></div>)}</dl>
   <footer>
     {p.links.demo && <a class="btn btn-primary" href={p.links.demo} target="_blank" rel="noopener" aria-label={`${p.name} live demo`}>Live demo</a>}
@@ -21,23 +23,26 @@ const page = `/projects/${p.slug}`;
   </footer>
 </article>
 <style>
-  .card { padding: clamp(22px, 3.2vw, 50px); display: grid; grid-template-columns: 1.35fr 1fr; gap: 30px clamp(36px, 6vw, 100px); align-items: center; scroll-margin-top: 24px; }
+  .card { padding: clamp(22px, 3.2vw, 50px); display: grid; grid-template-columns: 1fr 1fr; gap: 30px clamp(30px, 4vw, 64px); align-items: center; scroll-margin-top: 24px; }
   .card > * { min-width: 0; }
   .n { display: flex; align-items: center; gap: 16px; font: 400 .875rem var(--mono); color: var(--muted); }
   .n b { font: 800 clamp(2.4rem, 3.2vw, 3.2rem)/.8 var(--display); color: var(--red); }
-  h3 { font-size: clamp(5rem, 9.6vw, 9.6rem); line-height: .8; letter-spacing: -.02em; margin: 14px 0 20px; } h3 a { display: inline-block; padding-bottom: .06em; text-decoration: none; color: #fff6e6; transition: color .2s; } h3 a:hover { color: var(--amber); }
+  h3 { font-size: clamp(4.6rem, 8.6vw, 8.8rem); line-height: .8; letter-spacing: -.02em; margin: 14px 0 20px; } h3 a { display: inline-block; padding-bottom: .06em; text-decoration: none; color: #fff6e6; transition: color .2s; } h3 a:hover { color: var(--amber); }
   .plain { font-size: clamp(1.125rem, 1.6vw, 1.5rem); line-height: 1.4; max-width: 34em; text-wrap: balance; }
   .chips { margin-top: 24px; }
-  dl > div { display: grid; grid-template-columns: minmax(150px, .8fr) 1fr; align-items: center; gap: 20px; padding: 18px 0; } dl > div + div { border-top: 1px solid var(--edge); }
+  .shot { display: block; aspect-ratio: 16 / 10; border-radius: 8px; overflow: clip; border: 1px solid var(--edge); } .shot :global(img) { height: 100%; object-fit: cover; object-position: 50% 0; transition: scale .6s var(--ease); }
+  @media (hover: hover) { .shot:hover :global(img) { scale: 1.03; } }
+  dl { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px clamp(24px, 3vw, 48px); padding-block: 24px 4px; border-top: 1px solid var(--edge); }
+  dl > div { display: flex; align-items: center; gap: 18px; }
   dl dt { order: 2; color: #b4b8c4; font-size: .9375rem; line-height: 1.45; text-wrap: balance; }
-  dd { font: 800 clamp(3.2rem, 4.9vw, 5rem)/.85 var(--cond); letter-spacing: -.01em; color: var(--orange); text-shadow: 0 0 40px rgb(255 120 40 / .4); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  dd { font: 800 clamp(2.8rem, 4.2vw, 4.4rem)/.85 var(--cond); letter-spacing: -.01em; color: var(--orange); text-shadow: 0 0 40px rgb(255 120 40 / .4); font-variant-numeric: tabular-nums; white-space: nowrap; }
   footer { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
   .line { margin-left: 12px; padding: 12px 0; }
   .wake { color: var(--muted); font-size: .875rem; margin-left: auto; }
   @media (max-width: 900px) {
     .card { grid-template-columns: minmax(0, 1fr); gap: 20px; margin-inline: -6px; }
     h3 { font-size: min(22vw, 9rem); margin: 12px 0 14px; }
-    dl > div { grid-template-columns: 116px 1fr; padding: 11px 0; gap: 14px; } dd { font-size: 2.7rem; }
+    dl { grid-template-columns: minmax(0, 1fr); gap: 14px; padding-block: 16px 0; } dl > div { display: grid; grid-template-columns: 116px 1fr; gap: 14px; } dd { font-size: 2.7rem; }
     .chips { margin-top: 16px; gap: 6px; } .card .chips li { padding: 6px 8px; font-size: .75rem; }
     footer { gap: 10px; } footer .btn { padding: 0 13px; font-size: .875rem; } .line { margin-left: 0; } .wake { margin: -8px 0 0; flex-basis: 100%; }
   }
