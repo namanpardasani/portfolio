@@ -61,7 +61,7 @@ export const site = {
   url: 'https://namanpardasani.vercel.app',
   title: 'Naman Pardasani | Software Engineer · B.Tech CSE, Manipal University Jaipur',
   description:
-    'Portfolio of Naman Pardasani, a B.Tech Computer Science student at Manipal University Jaipur who builds full-stack apps, AI tools and reliable backend systems. Open to software engineering internships and opportunities.',
+    'Portfolio of Naman Pardasani, a B.Tech Computer Science student at Manipal University Jaipur who builds full-stack apps, AI tools and reliable backend systems. Open to software engineering and AI internships.',
   /** Paste the code from Google Search Console here (only the content value). */
   googleVerification: '',
   source: 'https://github.com/namanpardasani/portfolio',
@@ -73,7 +73,7 @@ export const profile = {
   greeting: "Hey, I'm",
   tagline: 'I build software that works — and keeps working.',
   role: 'B.Tech Computer Science student at Manipal University Jaipur (CGPA 9.0). I build full-stack apps, AI tools and reliable backend systems, and I love learning how things work under the hood.',
-  availability: 'Open to software engineering internships & opportunities',
+  availability: 'Open to software engineering & AI internships',
   location: 'Jaipur, India',
   timeZone: 'Asia/Kolkata',
   email: 'pardasaninaman@gmail.com',
@@ -100,7 +100,7 @@ export const nav = [
 export const about = [
   "I'm a third-year Computer Science student at Manipal University Jaipur. I like building things people can actually use, and I can't help wondering what goes on underneath them. That's how I ended up making a tool that explains codebases, a feature flag platform, a payments backend and a database of my own.",
   'I learn by building the real thing, then testing it hard until something breaks. Working out why it broke, and fixing it properly, is the part I enjoy most.',
-  "I'm looking for software engineering internships and opportunities. Web, backend, AI or something new to me, I'm happy anywhere I can learn from good people and ship work that matters.",
+  "I'm looking for software engineering and AI internships. Whether it's web, backend or something new to me, I'm happy anywhere I can learn from good people and ship work that matters.",
 ];
 
 export const education = {
