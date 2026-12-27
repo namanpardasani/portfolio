@@ -55,7 +55,7 @@ const label = portrait.kind === 'photo'
   .float { position: absolute; right: max(var(--gutter), calc(50% - 720px)); top: 46%; width: 232px; padding: 13px 15px; font: 400 .75rem/1.75 var(--mono); color: #cfcac1; white-space: nowrap;
     background: rgb(9 13 26 / .72); border: 1px solid rgb(111 211 238 / .3); border-radius: 6px; box-shadow: 0 0 40px rgb(30 90 200 / .18); pointer-events: none; }
   .float b { color: var(--red); font-weight: 400; } .float p span { color: #8d97ab; } .cmd { color: var(--amber); }
-  @media (max-width: 1360px) { .float { display: none; } }
+  @media (max-width: 1240px) { .float { top: 58%; } } @media (max-width: 1000px) { .float { display: none; } }
   @media (max-height: 830px) and (min-width: 821px) { .copy { padding-top: 78px; } .ghost { font-size: min(9.5vw, 14.5svh); } h1 { font-size: min(13vw, 21svh); } .tagline { margin-top: .6em; } .actions { margin-top: 14px; } }
 
   .strip { height: 78px; background: rgb(9 11 18 / .82); border-block: 1px solid rgb(96 140 230 / .22); font: 400 .8125rem/1.5 var(--mono); color: #9aa1b0; }
